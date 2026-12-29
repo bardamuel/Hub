@@ -1042,6 +1042,14 @@ textarea,#jn-text{border:1px solid var(--line-2); background:rgba(0,0,0,.4)}
 .cf-pane{--cf-ink:var(--ink); --cf-soft:var(--soft); --cf-dim:var(--dim); --cf-line:var(--line)}
 .cf-head h2{font-size:17px; font-weight:700; letter-spacing:-.02em}
 
+/* Généalogie */
+.ge-source{display:inline-flex; align-items:center; text-decoration:none}
+.ge-reperes{list-style:none; margin:0; padding:0}
+.ge-reperes li{display:grid; grid-template-columns:4ch minmax(0,1fr); gap:1px 14px; padding:9px 0; border-top:1px solid var(--line); overflow-wrap:anywhere}
+.ge-reperes li:first-child{border-top:0; padding-top:0}
+.ge-reperes time{grid-row:span 2; color:var(--soft); font-variant-numeric:tabular-nums}
+.ge-reperes b{font-weight:500}
+
 /* Grand écran : le bouquet reste en vue pendant que les fiches défilent */
 @media (min-width:1000px){
   #view-accueil{max-width:1140px; display:grid; grid-template-columns:minmax(0,1.12fr) minmax(0,1fr); grid-template-rows:auto auto auto 1fr; gap:26px 72px; padding-left:32px; padding-right:32px}
@@ -1407,6 +1415,40 @@ textarea,#jn-text{border:1px solid var(--line-2); background:rgba(0,0,0,.4)}
     </header>
     <div class="bb-body" id="bb-body"></div>
   </section>
+
+  <!-- ============ Généalogie ============ -->
+  <section class="view ge" id="view-genealogie" hidden aria-labelledby="ge-title">
+    <div class="topbar"><a class="back" href="#accueil">← Accueil</a><span class="topmeta"></span></div>
+    <header class="page-head">
+      <div class="plate" aria-hidden="true"></div><p class="plate-note"></p>
+      <p class="eyebrow" id="ge-summary"></p>
+      <h1 class="page-title" id="ge-title">Généalogie</h1>
+    </header>
+
+    <div id="ge-overview"></div>
+    <div class="row-actions" id="ge-source-row" hidden>
+      <a class="btn ge-source" id="ge-source" target="_blank" rel="noopener noreferrer">Ouvrir la source ↗</a>
+    </div>
+
+    <details class="dv-more" id="ge-settings">
+      <summary>Source et import</summary>
+      <div class="dv-more-body">
+        <form class="dv-more-body" id="ge-form">
+          <div class="field">
+            <label for="ge-url">Lien vers l’arbre ou son dossier</label>
+            <input id="ge-url" type="url" autocomplete="off" placeholder="https://…" maxlength="2048">
+          </div>
+          <div class="row-actions"><button class="btn sm" type="submit">Enregistrer le lien</button></div>
+        </form>
+        <div class="row-actions">
+          <button type="button" class="btn sm" id="ge-import">Importer un aperçu ou un GEDCOM</button>
+          <input type="file" id="ge-file" accept=".ged,.gedcom,.json,application/json" hidden>
+        </div>
+        <p class="foot">Le lien et l’aperçu sont enregistrés dans ce navigateur.</p>
+      </div>
+    </details>
+    <p class="status" id="ge-status" role="status"></p>
+  </section>
 </main>
 
 
@@ -1416,7 +1458,7 @@ textarea,#jn-text{border:1px solid var(--line-2); background:rgba(0,0,0,.4)}
 window.Hub = (() => {
 'use strict';
 
-const VIEWS = ['accueil', 'muscu', 'metrics', 'budget', 'skills', 'cours', 'biblio', 'journal'];
+const VIEWS = ['accueil', 'muscu', 'metrics', 'budget', 'skills', 'cours', 'biblio', 'genealogie', 'journal'];
 const sections = {};
 const mem = {};                       // copie en mémoire si le stockage local est bloqué
 let storageOK = true, offlineReady = false;
@@ -1628,7 +1670,8 @@ const SPECIES = {
   budget:  {n: 4, l: 2, w: .92, a0: .30, a1: 1.45, fl: .10, ruf: .06, st: .6, c: ['#e6ff8a', '#2fae7c', '#d2ffe6', '#4f8dff']},
   skills:  {n: 6, l: 2, w: .56, a0: .05, a1: .85, fl: .30, ruf: .14, st: .7, c: ['#ff62a5', '#5a4dff', '#cdc6ff', '#46c8ff']},
   cours:   {n: 6, l: 3, w: .70, a0: .15, a1: 1.25, fl: .12, ruf: .09, st: 1.1, c: ['#ffc36b', '#4b86ff', '#e4efff', '#ff8a6b']},
-  biblio:  {n: 9, l: 2, w: .40, a0: .02, a1: .80, fl: .18, ruf: .08, st: 1.2, c: ['#ff8458', '#b45cff', '#ffd6ea', '#5fd0ff']}
+  biblio:  {n: 9, l: 2, w: .40, a0: .02, a1: .80, fl: .18, ruf: .08, st: 1.2, c: ['#ff8458', '#b45cff', '#ffd6ea', '#5fd0ff']},
+  genealogie: {n: 5, l: 3, w: .57, a0: .18, a1: 1.05, fl: .14, ruf: .08, st: .9, c: ['#ffc579', '#358f72', '#ddffe8', '#8ba6ff']}
 };
 const rgb = h => [1, 3, 5].map(i => Math.pow(parseInt(h.slice(i, i + 2), 16) / 255, 1.25));
 
@@ -8262,6 +8305,169 @@ Hub.onWrite(k => { if (k === CORPS && visible()) render(); });
 if (location.hash === '#metrics' && !root.hidden) show();
 
 Hub.register({id: 'diet', title: 'Diet', hidden: true, keys: [KEY], tile: () => ({eyebrow: '', text: ''}), reload});
+})();
+</script>
+<script>
+/* Généalogie : le navigateur conserve un aperçu et son lien, indépendamment des sauvegardes du Hub. */
+(() => {
+'use strict';
+const KEY = 'hub-genealogie.v1';
+const $ = id => document.getElementById('ge-' + id);
+const {esc} = Hub;
+const state = Hub.store.read(KEY) || {};
+const fmt = new Intl.NumberFormat('fr-FR');
+const year = n => Number.isInteger(n) && n > 0 && n <= 9999;
+const period = (start, end) => start === end ? String(start) : `${start}–${end}`;
+const say = text => { $('status').textContent = text; };
+
+function sourceUrl(value) {
+  if (typeof value !== 'string' || value.length > 2048) return '';
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' && !url.username && !url.password ? url.href : '';
+  } catch (e) { return ''; }
+}
+
+function readArchives(text) {
+  const {app, version, source, entries} = JSON.parse(text);
+  if (app !== 'hub-genealogie' || version !== 1 || !Array.isArray(entries) || !entries.length || entries.length > 8) {
+    throw new Error('Choisis un fichier d’aperçu Généalogie du Hub.');
+  }
+  const records = entries.map(({year: date, title, place}) => {
+    if (!year(date) || typeof title !== 'string' || !title.trim() || title.length > 120 ||
+        typeof place !== 'string' || place.length > 120) {
+      throw new Error('Un repère de cet aperçu est incomplet.');
+    }
+    return {year: date, title, place};
+  }).sort((a, b) => a.year - b.year);
+  return {source: sourceUrl(source), overview: {kind: 'archives', records}};
+}
+
+function readGedcom(bytes) {
+  const bom = new Uint8Array(bytes, 0, Math.min(2, bytes.byteLength));
+  const encoding = bom[0] === 255 && bom[1] === 254 ? 'utf-16le'
+    : bom[0] === 254 && bom[1] === 255 ? 'utf-16be' : 'utf-8';
+  const text = new TextDecoder(encoding).decode(bytes);
+  if (!/^0[ \t]+HEAD[ \t]*(?:\r|\n|$)/.test(text)) throw new Error('Ce fichier ne commence pas par un en-tête GEDCOM.');
+
+  const people = new Set(), families = new Set();
+  let individual = false, birth = false, first = null, last = null;
+  for (const [line] of text.matchAll(/[^\r\n]+/g)) {
+    if (/^0\s/.test(line)) {
+      const record = line.match(/^0\s+(@[^@\s]+@)\s+(INDI|FAM)\s*$/);
+      individual = record?.[2] === 'INDI';
+      birth = false;
+      if (individual) people.add(record[1]);
+      if (record?.[2] === 'FAM') families.add(record[1]);
+      continue;
+    }
+    if (!individual) continue;
+    if (/^1\s/.test(line)) birth = /^1\s+BIRT(?:\s|$)/.test(line);
+    const date = birth && line.match(/^2\s+DATE\s+(.+)/)?.[1];
+    if (!date || /\bB\.?C\b|@#D(?!GREGORIAN@)/i.test(date)) continue;
+    for (const value of date.match(/\b[1-9]\d{2,3}\b/g) || []) {
+      const n = Number(value);
+      first = first === null ? n : Math.min(first, n);
+      last = last === null ? n : Math.max(last, n);
+    }
+  }
+  if (!people.size) throw new Error('Aucune fiche individuelle trouvée dans ce GEDCOM.');
+  return {overview: {kind: 'gedcom', people: people.size, families: families.size, first, last}};
+}
+
+function tile() {
+  const g = state.overview;
+  if (g?.kind === 'gedcom') {
+    return {
+      figure: {v: fmt.format(g.people), l: 'personnes'},
+      eyebrow: 'Arbre importé',
+      text: `${fmt.format(g.families)} ${g.families === 1 ? 'famille' : 'familles'}` +
+        (year(g.first) && year(g.last) ? ` · Naissances ${period(g.first, g.last)}` : '')
+    };
+  }
+  if (g?.kind === 'archives') {
+    const dates = g.records.map(r => r.year);
+    return {
+      figure: {v: dates.length, l: dates.length === 1 ? 'repère' : 'repères'},
+      eyebrow: 'Archives familiales',
+      text: period(dates[0], dates[dates.length - 1])
+    };
+  }
+  return {
+    eyebrow: '',
+    text: sourceUrl(state.source) ? 'Ouvrir la source de l’arbre' : 'Lier l’arbre familial'
+  };
+}
+
+function render() {
+  const source = sourceUrl(state.source), g = state.overview, info = tile();
+  const link = $('source');
+  $('source-row').hidden = !source;
+  if (source) link.href = source;
+  else link.removeAttribute('href');
+  $('summary').textContent = info.eyebrow;
+
+  if (g?.kind === 'gedcom') {
+    const dates = year(g.first) && year(g.last) ? esc(period(g.first, g.last)) : '';
+    $('overview').innerHTML = `<div class="kpis">
+      <div class="kpi"><span class="kpi-label">Personnes</span><strong class="kpi-value">${fmt.format(g.people)}</strong></div>
+      <div class="kpi"><span class="kpi-label">Familles</span><strong class="kpi-value">${fmt.format(g.families)}</strong></div>
+      ${dates ? `<div class="kpi"><span class="kpi-label">Années de naissance relevées</span><strong class="kpi-value">${dates}</strong></div>` : ''}
+    </div>`;
+  } else if (g?.kind === 'archives') {
+    $('overview').innerHTML = `<section class="block" aria-labelledby="ge-reperes-title">
+      <h2 class="block-title" id="ge-reperes-title">Repères documentés</h2>
+      <ul class="ge-reperes">${g.records.map(r => `<li>
+        <time datetime="${esc(String(r.year).padStart(4, '0'))}">${esc(r.year)}</time>
+        <b>${esc(r.title)}</b><span class="block-text">${esc(r.place)}</span>
+      </li>`).join('')}</ul>
+    </section>`;
+  } else {
+    $('overview').innerHTML = '<p class="empty">Ajoute un fichier GEDCOM pour afficher les chiffres de ton arbre.</p>';
+  }
+}
+
+function show() {
+  $('url').value = sourceUrl(state.source);
+  $('settings').open = !state.overview && !state.source;
+  render();
+}
+
+$('form').addEventListener('submit', event => {
+  event.preventDefault();
+  const value = $('url').value.trim(), url = sourceUrl(value);
+  if (value && !url) { say('Saisis une adresse qui commence par https://.'); return; }
+  state.source = url;
+  Hub.store.write(KEY, state);
+  render();
+  say(url ? 'Lien enregistré.' : 'Lien retiré.');
+});
+
+$('import').addEventListener('click', () => $('file').click());
+$('file').addEventListener('change', async event => {
+  const input = event.currentTarget, file = input.files[0];
+  if (!file) return;
+  input.value = '';
+  $('import').disabled = true;
+  try {
+    const result = /\.json$/i.test(file.name)
+      ? readArchives(await file.text()) : readGedcom(await file.arrayBuffer());
+    state.overview = result.overview;
+    if (result.source && !state.source) {
+      state.source = result.source;
+      $('url').value = result.source;
+    }
+    Hub.store.write(KEY, state);
+    render();
+    say('Aperçu importé.');
+  } catch (error) {
+    say(error instanceof SyntaxError ? 'Ce fichier n’est pas un aperçu JSON valide.' : error.message);
+  } finally {
+    $('import').disabled = false;
+  }
+});
+
+Hub.register({id: 'genealogie', title: 'Généalogie', show, tile});
 })();
 </script>
 <script>Hub.start();</script>

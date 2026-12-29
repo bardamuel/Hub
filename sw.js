@@ -1,7 +1,7 @@
 /* Hub personnel : fonctionnement hors ligne.
    La page est servie depuis le cache quand il n'y a pas de réseau ;
    en ligne, la version la plus récente est récupérée et remplace celle du cache. */
-const CACHE = 'hub-2026-12-28';
+const CACHE = 'hub-2026-12-29';
 const FILES = ['./', './index.html'];
 
 self.addEventListener('install', e => {
