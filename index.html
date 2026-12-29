@@ -29,6 +29,11 @@
   --blue:#93b7ff;
   --ice:#bcd3ff;
   --violet:#8d80ff;
+  --glass-edge:#d6d8ff2b;
+  --glass-surface:linear-gradient(150deg,#ffffff0c,transparent 58%),#181a20e8;
+  --glass-shadow:inset 0 1px 0 #ffffff17, 0 9px 24px #00000028;
+  --glass-radius:24px;
+  --ease-out:cubic-bezier(.22,.7,.25,1);
   --ramp:linear-gradient(90deg, hsl(14 96% 69%), hsl(337 92% 70%), hsl(299 87% 70%), hsl(262 83% 70%), hsl(225 79% 71%), hsl(187 74% 72%), hsl(150 70% 72%));          /* la même échelle qu'Anatomy.color */
   --hatch:repeating-linear-gradient(135deg, var(--violet) 0 1.5px, transparent 1.5px 4px);
   --hatch-dim:repeating-linear-gradient(135deg, var(--line) 0 1px, transparent 1px 4px);
@@ -925,7 +930,6 @@ body{background:var(--bg)}
 .note i.active{background:var(--accent); box-shadow:0 0 9px #a9ebdc48}
 .note b{min-width:0; font-size:12px; font-weight:600; color:var(--ink); overflow-wrap:anywhere}
 .note span{font:10.5px/1.2 var(--font-code); text-align:right}
-.note:hover,.tile:hover,.flog:hover{background:var(--raise)}
 .flog{display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:4px 12px; padding:8px 11px; border:1px solid var(--line); background:var(--surface); color:var(--soft); font-size:12px; text-decoration:none}
 .flog b{font-size:14px; font-weight:600; color:var(--ink)}
 .flog span{font:10.5px/1.2 var(--font-code)}
@@ -936,7 +940,7 @@ body{background:var(--bg)}
 .tile-head,.lib-head,.sk-card-top,.crs-cat-top,.bb-row,.bu-ghead,.th-strip-head,.anat-head,.bb-h{border-bottom:1px solid var(--rule); padding-bottom:7px}
 .block > .block-title,.jn-notes > .block-title{border-bottom:1px solid var(--rule); padding-bottom:7px}
 .tile,.goal,.bu-sum,.bu-add,.co-entry,.co-chart,.kpi,.jn-habits,.jn-notes,.sk-card,.crs-cat,.bb-book,.bx,.anat,.th-today,.mu-add,.crs-card{background:none; border:0; border-radius:0; box-shadow:none}
-.tile:active,.sk-card:active,.crs-cat:active{background:var(--surface)}
+.sk-card:active,.crs-cat:active{background:var(--surface)}
 
 .tiles{gap:34px}
 .tile{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px 18px; padding:0; align-content:start}
@@ -1097,47 +1101,158 @@ textarea,#jn-text{border:1px solid var(--line-2); background:var(--surface)}
   .ge-tree-tools{grid-template-columns:minmax(0,1fr) minmax(210px,auto)}
 }
 
-/* Trame et panneaux communs */
-.backdrop{background:radial-gradient(ellipse at 32% 0%, #27292d, transparent 65%),
-  linear-gradient(137deg,#151619,#0c0d0f 72%,#151719)}
-.view{max-width:720px}
+/* Verre fumé */
+.backdrop{background:radial-gradient(ellipse at 26% 0%, #292b31, transparent 62%),
+  radial-gradient(ellipse at 96% 75%, #161520, transparent 64%),linear-gradient(140deg,#121314,#0c0d0f 68%,#14161a)}
+.view{max-width:720px; padding-bottom:calc(102px + env(safe-area-inset-bottom))}
+.view:not([hidden]){animation:hub-enter 230ms var(--ease-out)}
+@keyframes hub-enter{from{opacity:.78; transform:translateY(5px)}to{opacity:1; transform:none}}
 #view-accueil,#view-genealogie{max-width:1330px}
-#view-genealogie > .page-head{min-height:116px}
-.topbar{padding:0 0 8px; border-bottom:1px solid var(--line)}
+#view-genealogie > .page-head{min-height:130px}
+.topbar{padding:1px 2px 6px; border-bottom-color:#b6c0d017}
 .topmeta,.eyebrow,.kpi-label,.plate-note,.tile-fig,.kpi-value,.co-table td{font-family:var(--font-code)}
 .topmeta{font-size:11px; letter-spacing:.06em}
-.page-head:not(.home-head){padding-inline:12px; background-color:#191b1e;
-  background-image:radial-gradient(ellipse at 78% 48%,#62449d54,transparent 66%),linear-gradient(to right,#b5bac618 1px,transparent 1px),linear-gradient(to bottom,#b5bac618 1px,transparent 1px);
-  background-size:auto,24px 24px,24px 24px; border:1px solid var(--line)}
+.page-head:not(.home-head){padding-inline:17px; overflow:hidden; background-color:#191b20;
+  background-image:radial-gradient(ellipse at 79% 50%,#6350a460,transparent 66%),linear-gradient(145deg,#ffffff13,transparent 60%),
+  linear-gradient(to right,#b5bac60d 1px,transparent 1px),linear-gradient(to bottom,#b5bac60d 1px,transparent 1px);
+  background-size:auto,auto,24px 24px,24px 24px; border:1px solid var(--glass-edge);
+  border-radius:var(--glass-radius); box-shadow:var(--glass-shadow)}
 .page-head .plate{inset:0}
-.plate-note{top:10px; left:12px}
+.plate-note{top:12px; left:17px}
 .bloom-cv{opacity:.83; filter:saturate(.64)}
-.btn.primary{background:var(--accent); border-color:var(--accent); color:#081310}
-.seg[aria-pressed="true"]{color:var(--accent); border-color:var(--accent)}
+.home-head{gap:20px}
+.home-deck{gap:16px}
+.home-plot,.ge-atlas,.tile,.flog,.kpi,.sk-card,.crs-cat,.crs-card,.ge-tree-focus{
+  background:var(--glass-surface); border:1px solid var(--glass-edge);
+  border-radius:var(--glass-radius); box-shadow:var(--glass-shadow)
+}
+.home-plot,.ge-atlas{overflow:hidden}
+.home-plot{position:relative}
+.home-plot::after{content:""; position:absolute; inset:0; pointer-events:none; border-radius:inherit;
+  box-shadow:inset 0 1px 2px #f4edff52, inset 0 0 16px #b4bbef1b}
+.panel-head{min-height:51px; padding:10px 15px; border-bottom-color:#dde3fb1b}
+.home-diagram{background:
+  radial-gradient(ellipse at 50% 46%,#634ea770,transparent 65%),
+  radial-gradient(ellipse at 29% 92%,#36567c7c,transparent 64%),linear-gradient(155deg,#252735,#12151e 44%,#252232)}
+.home-diagram::after{content:""; position:absolute; inset:0; pointer-events:none; box-shadow:inset 0 0 36px #06091157}
+.home-bloom .bloom-cv{opacity:.92; filter:saturate(.88) drop-shadow(0 0 15px #9777e0b0)}
+.home-index{gap:5px; background:none; padding:9px; border-color:#dde3fb1b}
+.note{min-height:44px; padding:6px 9px; background:#e2e8ff09; border:1px solid transparent; border-radius:13px}
+.note i{border-radius:50%}
+.note:focus-visible{outline-offset:-2px}
+.flog{padding:10px 15px; border-radius:19px}
+.btn,.icon-btn,.back,.seg,.mu-minus,.mu-plus{border-radius:999px}
+.btn{background:linear-gradient(#ffffff0c,#ffffff02); border-color:#d6d8ff38; box-shadow:inset 0 1px 0 #ffffff10}
+.btn.primary{background:linear-gradient(160deg,#edfbf7,#a7dfd7); border-color:#d7f0ea; color:#142626}
+.ranges{gap:4px; padding:4px; border:1px solid #d6d8ff24; border-radius:24px; background:#090a0d4f}
+.seg{min-width:0; margin-bottom:0; height:40px; padding:0 5px; border:1px solid transparent; font-size:clamp(11px,3.3vw,14px)}
+.seg[aria-pressed="true"]{background:linear-gradient(165deg,#c8c0f138,#c8c0f119); color:var(--ink); border-color:#dfd7ff32}
+.field input:not([type="checkbox"]):not([type="radio"]),.field select{background:#0b0d1173; border:1px solid #d6d8ff2b; border-radius:13px; padding-inline:10px}
+.field input:focus,.field select:focus{border-color:var(--blue)}
+textarea,#jn-text{border-radius:15px}
 .block > .block-title{border-bottom-color:var(--line-2)}
-.kpi{padding:10px; background:var(--surface); border:1px solid var(--line)}
-.tile{align-content:start; gap:5px 12px; padding:11px 12px; background:var(--surface); border:1px solid var(--line)}
-.tiles{gap:10px}
-.tile-head{border-color:var(--line); margin-bottom:5px}
+.kpi{padding:13px; border-radius:18px}
+.sk-card,.crs-cat,.crs-card{padding:14px}
+.tile{align-content:start; gap:5px 12px; padding:12px 14px;
+  background:radial-gradient(ellipse at 100% 0%,var(--tile-light,#cdd5f116),transparent 80%),var(--glass-surface)}
+.tile[href="#metrics"]{--tile-light:#73c9c834}
+.tile[href="#cours"],.tile[href="#genealogie"]{--tile-light:#9b84e036}
+.tile[href="#budget"]{--tile-light:#c18a5234}
+.tile[href="#muscu"]{--tile-light:#88bead25}
+.tiles{gap:12px}
+.tile-head{align-items:center; border-color:#dde3fb1b; margin-bottom:5px}
 .tile h2{font-size:15px}
-.tile .go{color:var(--accent)}
+.tile .go{display:grid; place-items:center; width:27px; height:27px; border-radius:50%; border:1px solid #dde3fb27; color:var(--accent); background:#dde3fb0b}
 .tile-fig b{font:500 clamp(20px,4vw,32px)/1 var(--font-code)}
 .tile-fig,.tile .eyebrow{overflow-wrap:anywhere}
 .tile-fig small{color:var(--soft)}
+.ge-tree-node{border-radius:13px}
+.ge-tree-search .ge-tree-node{border-radius:8px}
+.ge-atlas .panel-head{padding-inline:12px}
+
+/* La navigation reste à portée de pouce sur les petits écrans. */
+.hub-dock{position:fixed; z-index:4; left:50%; bottom:calc(10px + env(safe-area-inset-bottom)); transform:translateX(-50%);
+  display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:3px; width:min(390px,calc(100% - 24px));
+  padding:5px; background:linear-gradient(160deg,#2c303cdb,#14161de8); border:1px solid #dee4ff38;
+  border-radius:28px; box-shadow:inset 0 1px 0 #ffffff23,0 12px 32px #0008;
+  -webkit-backdrop-filter:blur(16px) saturate(135%); backdrop-filter:blur(16px) saturate(135%)}
+.dock-link{min-width:0; min-height:51px; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:4px;
+  padding:4px 2px; margin:0; border:1px solid transparent; border-radius:22px; background:none; color:var(--soft);
+  font:500 10px/1.1 var(--font); text-decoration:none; text-align:center; cursor:pointer}
+.dock-link[aria-current="page"],.dock-more[open] > .dock-link,.dock-more.is-current > .dock-link{
+  color:#f7f5ff; background:linear-gradient(145deg,#bcb3ee39,#bcb3ee15); border-color:#e0d9fc36; box-shadow:inset 0 1px 0 #fff2}
+.dock-icon{width:16px; height:16px; position:relative; flex:none}
+.dock-icon::before,.dock-icon::after{content:""; position:absolute}
+.dock-home::before{inset:5px 2px 1px; border:1.4px solid currentColor; border-top:0; border-radius:1px 1px 3px 3px}
+.dock-home::after{width:9px; height:9px; top:2px; left:3.5px; border-top:1.4px solid currentColor; border-left:1.4px solid currentColor; transform:rotate(45deg); border-radius:1px}
+.dock-body::before{inset:1px; border:1.4px solid currentColor; border-radius:50%}
+.dock-body::after{inset:6px; background:currentColor; border-radius:50%}
+.dock-log::before{inset:1px 2px; border:1.4px solid currentColor; border-radius:3px}
+.dock-log::after{width:6px; height:1px; left:5px; top:6px; background:currentColor; box-shadow:0 3px currentColor}
+.dock-tree::before{inset:6px 1px 3px; border:1.4px solid currentColor; border-bottom:0; border-radius:3px 3px 0 0}
+.dock-tree::after{width:4px; height:4px; left:6px; top:1px; border-radius:1px; background:currentColor; box-shadow:-6px 11px currentColor,6px 11px currentColor}
+.dock-dots::before{width:3px; height:3px; top:6.5px; left:6.5px; border-radius:50%; background:currentColor; box-shadow:-5px 0 currentColor,5px 0 currentColor}
+.dock-more{min-width:0}
+.dock-more summary{list-style:none}
+.dock-more summary::-webkit-details-marker{display:none}
+.dock-menu{position:absolute; right:0; bottom:calc(100% + 10px); min-width:190px; width:max-content; max-width:calc(100vw - 24px);
+  display:grid; gap:3px; padding:7px; background:#222531f2; border:1px solid #d6d8ff38; border-radius:20px; box-shadow:0 16px 34px #0008}
+.dock-more[open] .dock-menu{animation:dock-pop 180ms var(--ease-out); transform-origin:bottom right}
+@keyframes dock-pop{from{opacity:0; transform:translateY(5px) scale(.98)}to{opacity:1; transform:none}}
+.dock-menu a{min-height:44px; display:flex; align-items:center; padding:8px 13px; color:var(--ink); text-decoration:none; font-size:14px; border-radius:14px}
+.dock-menu a[aria-current="page"]{background:#bcb3ee35; color:#f7f5ff}
+
+.tile,.note,.flog,.btn,.seg,.dock-link,.dock-menu a,.ge-tree-node{
+  transition:background-color 170ms ease,border-color 170ms ease,box-shadow 180ms ease,transform 190ms var(--ease-out)
+}
+@media (hover:hover) and (pointer:fine){
+  .tile:hover{background:radial-gradient(ellipse at 100% 0%,var(--tile-light,#cdd5f116),transparent 85%),#22252d; border-color:#d6d8ff50; transform:translateY(-2px)}
+  .note:hover,.flog:hover,.dock-link:not([aria-current]):hover,.dock-menu a:hover{background-color:#d6d8ff19}
+}
+.btn:active,.seg:active,.note:active,.dock-link:active{transform:scale(.97)}
+.tile:active{transform:scale(.993)}
+@media (prefers-reduced-motion:reduce){
+  .view:not([hidden]),.dock-more[open] .dock-menu{animation:none}
+  .tile,.note,.flog,.btn,.seg,.dock-link,.dock-menu a,.ge-tree-node{transition:none}
+  .tile:hover,.tile:active,.btn:active,.seg:active,.note:active,.dock-link:active{transform:none}
+}
+@media (prefers-reduced-transparency:reduce){
+  .hub-dock,.dock-menu{background:#20222b; -webkit-backdrop-filter:none; backdrop-filter:none}
+}
 @media (max-width:480px){
   .home-head{grid-template-columns:1fr; gap:10px}
+  .note{grid-template-columns:5px minmax(0,1fr); row-gap:2px; align-content:center}
+  .note i{grid-row:1 / span 2}
+  .note span{grid-column:2; text-align:left}
 }
 @media (min-width:840px){
   #view-accueil,#view-genealogie{padding-inline:28px}
   .home-deck{grid-template-columns:minmax(0,.84fr) minmax(0,1.16fr)}
-  #home-canvas{height:325px}
-  .home-deck .tiles{display:block; columns:2; column-gap:10px}
-  .home-deck .tile{break-inside:avoid; margin-bottom:10px}
+  #home-canvas{height:336px}
+  .home-deck .tiles{display:block; columns:2; column-gap:12px}
+  .home-deck .tile{break-inside:avoid; margin-bottom:12px}
+}
+@media (min-width:1100px) and (min-height:500px){
+  .views{margin-inline-start:80px}
+  .view{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+  .hub-dock{width:62px; left:17px; top:50%; bottom:auto; transform:translateY(-50%); grid-template-columns:1fr}
+  .dock-menu{left:calc(100% + 10px); bottom:0; right:auto}
+  .dock-more[open] .dock-menu{transform-origin:bottom left}
 }
 </style>
 </head>
 <body>
 <div class="backdrop" aria-hidden="true"></div>
+<nav class="hub-dock" id="hub-dock" aria-label="Navigation principale">
+  <a class="dock-link" href="#accueil"><i class="dock-icon dock-home" aria-hidden="true"></i>Accueil</a>
+  <a class="dock-link" href="#metrics"><i class="dock-icon dock-body" aria-hidden="true"></i>Corps</a>
+  <a class="dock-link" href="#journal"><i class="dock-icon dock-log" aria-hidden="true"></i>Journal</a>
+  <a class="dock-link" href="#genealogie"><i class="dock-icon dock-tree" aria-hidden="true"></i>Arbre</a>
+  <details class="dock-more" id="dock-more">
+    <summary class="dock-link" aria-label="Autres sections"><i class="dock-icon dock-dots" aria-hidden="true"></i>Plus</summary>
+    <div class="dock-menu" id="dock-menu"></div>
+  </details>
+</nav>
 
 <main class="views" id="views">
 
@@ -1579,6 +1694,7 @@ const VIEWS = ['accueil', 'muscu', 'metrics', 'budget', 'skills', 'cours', 'bibl
 const sections = {};
 const mem = {};                       // copie en mémoire si le stockage local est bloqué
 let storageOK = true, offlineReady = false;
+let homeMapTiles = [], resizeFrame = 0;
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -1617,9 +1733,36 @@ function current() {
   if (h.startsWith('genealogie?apercu=')) return 'genealogie';
   return VIEWS.includes(h) ? h : 'accueil';
 }
+function closeDockMenu() {
+  const more = $('#dock-more');
+  if (!more.open) return;
+  if ($('#dock-menu').contains(document.activeElement)) more.querySelector('summary').focus({preventScroll: true});
+  more.open = false;
+}
+function bindDock() {
+  const dock = $('#hub-dock'), more = $('#dock-more'), menu = $('#dock-menu');
+  const pinned = new Set([...dock.querySelectorAll(':scope > a')].map(link => link.hash.slice(1)));
+  menu.innerHTML = VIEWS.filter(id => sections[id] && !sections[id].hidden && !pinned.has(id))
+    .map(id => `<a href="#${id}">${esc(sections[id].title)}</a>`).join('');
+  menu.addEventListener('click', event => { if (event.target.closest('a')) closeDockMenu(); });
+  document.addEventListener('pointerdown', event => { if (more.open && !dock.contains(event.target)) closeDockMenu(); });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && more.open) closeDockMenu();
+  });
+}
+function updateDock(id) {
+  const dock = $('#hub-dock');
+  dock.querySelectorAll('a[href^="#"]').forEach(link => {
+    if (link.hash === '#' + id) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  });
+  $('#dock-more').classList.toggle('is-current', !!$('#dock-menu a[aria-current="page"]'));
+  closeDockMenu();
+}
 function route() {
   const id = current();
   VIEWS.forEach(v => { document.getElementById('view-' + v).hidden = v !== id; });
+  updateDock(id);
   $('#views').scrollTop = 0;
   if (id === 'accueil') renderHome();
   else {
@@ -1658,12 +1801,17 @@ const dayStamp = () => { const n = new Date(); return `${String(n.getDate()).pad
 const plateIds = () => VIEWS.slice(1).filter(id => sections[id] && !sections[id].hidden);
 const part = t => Number.isFinite(t.p) ? Math.max(0, Math.min(1, t.p)) : 0;
 function drawHomeMap(tiles) {
+  homeMapTiles = tiles;
   $('#home-section-count').textContent = `${tiles.length} sections`;
   $('#home-notes').innerHTML = tiles.map(({id, t}) => {
     const f = t.figure;
     return `<a class="note" href="#${id}"><i class="${f ? 'active' : ''}" aria-hidden="true"></i>
       <b>${esc(sections[id].short || sections[id].title)}</b><span>${f ? esc([f.v, f.u].filter(value => value != null && value !== '').join(' ')) : '—'}</span></a>`;
   }).join('');
+  paintHomeMap();
+}
+function paintHomeMap() {
+  const tiles = homeMapTiles;
   const canvas = $('#home-canvas'), ctx = canvas.getContext('2d');
   const w = canvas.clientWidth, h = canvas.clientHeight, dpr = Math.min(devicePixelRatio || 1, 2);
   if (!ctx || !w || !h || !tiles.length) return;
@@ -1673,7 +1821,7 @@ function drawHomeMap(tiles) {
   const cx = w / 2, cy = h / 2, rx = Math.min(w * .285, h * .53), ry = h * .33;
   const tau = 2 * Math.PI;
   ctx.lineWidth = 1;
-  ctx.strokeStyle = '#7e9bc72c';
+  ctx.strokeStyle = '#879bc722';
   ctx.beginPath();
   for (let x = cx % 20; x < w; x += 20) { ctx.moveTo(x, 0); ctx.lineTo(x, h); }
   for (let y = cy % 20; y < h; y += 20) { ctx.moveTo(0, y); ctx.lineTo(w, y); }
@@ -1693,7 +1841,7 @@ function drawHomeMap(tiles) {
   }
   for (let pass = 0; pass < 2; pass++) {
     const front = pass === 1;
-    ctx.strokeStyle = front ? '#a4bfdba1' : '#6a81b050';
+    ctx.strokeStyle = front ? '#afc4db82' : '#7b8ab145';
     ctx.lineWidth = .65;
     ctx.beginPath();
     function trace(sample) {
@@ -1730,10 +1878,14 @@ function drawHomeMap(tiles) {
   });
   if (window.Bloom) Bloom.show($('#home-bloom'), {
     id: 'accueil',
-    layout: (width, height) => [{
-      sp: 'home', x: .51, y: .65, r: Math.min(width * .29, height * .48), open: .79,
-      seed: 8, tx: .44, tz: -.24, bx: .57, by: .94, gain: .74
-    }]
+    layout: (width, height) => {
+      const size = Math.min(width * .28, height * .49);
+      return [
+        {sp: 'homeBlue', x: .38, y: .54, r: size * .53, open: .71, seed: 4, tx: .56, tz: .42, bx: .51, by: .96, gain: .43},
+        {sp: 'home', x: .52, y: .66, r: size, open: .80, seed: 8, tx: .44, tz: -.24, bx: .57, by: .96, gain: .73},
+        {sp: 'homeRose', x: .67, y: .76, r: size * .58, open: .75, seed: 12, tx: .53, tz: -.50, bx: .57, by: .97, gain: .40}
+      ];
+    }
   });
 }
 /* A section's own plate: its flower behind the title, or the veil for the field log. */
@@ -1808,8 +1960,17 @@ function applyBackup(obj) {
 /* ---------- Démarrage ---------- */
 function start() {
   if (window.HubDrive) window.HubDrive.init();
+  bindDock();
   window.addEventListener('hashchange', route);
-  window.addEventListener('resize', () => { if (current() === 'accueil') renderHome(); else drawPlate(current()); });
+  window.addEventListener('resize', () => {
+    if (resizeFrame) return;
+    resizeFrame = requestAnimationFrame(() => {
+      resizeFrame = 0;
+      const id = current();
+      if (id === 'accueil') paintHomeMap();
+      else drawPlate(id);
+    });
+  });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && current() === 'accueil') renderHome(); });
   route();
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
@@ -1838,6 +1999,8 @@ window.Bloom = (() => {
    puis quatre couleurs : cœur, chair, contre-jour, reflet. */
 const SPECIES = {
   home:    {n: 6, l: 3, w: .65, a0: .18, a1: 1.33, fl: .24, ruf: .12, st: 1.1, c: ['#9b93ff', '#53409c', '#b6d2ff', '#ad73ff']},
+  homeBlue:{n: 7, l: 2, w: .55, a0: .13, a1: 1.14, fl: .20, ruf: .09, st: .9, c: ['#b2d8ff', '#395fac', '#c4e9ff', '#8e88ff']},
+  homeRose:{n: 5, l: 2, w: .77, a0: .19, a1: 1.25, fl: .24, ruf: .08, st: .9, c: ['#edbfff', '#7856a8', '#b9c9ff', '#f0aebb']},
   muscu:   {n: 5, l: 2, w: .78, a0: .10, a1: 1.15, fl: .16, ruf: .10, st: 1.0, c: ['#ff6b4a', '#6d62ff', '#b7d2ff', '#4fd8a0']},
   metrics: {n: 7, l: 2, w: .50, a0: .20, a1: .95, fl: .20, ruf: .07, st: .8, c: ['#ffab5e', '#2fb6c8', '#c4f1ff', '#7a7bff']},
   budget:  {n: 4, l: 2, w: .92, a0: .30, a1: 1.45, fl: .10, ruf: .06, st: .6, c: ['#e6ff8a', '#2fae7c', '#d2ffe6', '#4f8dff']},
