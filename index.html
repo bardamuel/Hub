@@ -8,20 +8,20 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
-<meta name="theme-color" content="#132641">
+<meta name="theme-color" content="#0c0d0f">
 <style>
 :root{
-  /* Bleu nuit, filets clairs et caractères monospace pour les valeurs.
+  /* Graphite, filets clairs et caractères monospace pour les valeurs.
      Une vue défile par section au-dessus du fond fixe. */
-  --bg:#132641;
-  --surface:#192f4b;
-  --raise:#243e5e;
-  --line:#3a5472;
-  --line-2:#577b99;
-  --rule:#7593b0;
-  --ink:#f0f6ff;
-  --soft:#c5d6e8;
-  --dim:#aec1da;
+  --bg:#0c0d0f;
+  --surface:#17191c;
+  --raise:#22252a;
+  --line:#373b42;
+  --line-2:#535962;
+  --rule:#757d89;
+  --ink:#f2f4f6;
+  --soft:#ccd0d7;
+  --dim:#aab1bb;
   --accent:#a9ebdc;
   --signal:#d5ec9b;
   --good:#7fe3ad;
@@ -913,8 +913,8 @@ body{background:var(--bg)}
 .panel-head h2{font-size:14px; font-weight:600}
 .panel-head > span{font:11px var(--font-code); color:var(--dim)}
 .home-diagram{position:relative; isolation:isolate; background:
-  radial-gradient(ellipse at 50% 47%, #6041a65c, transparent 63%),
-  radial-gradient(ellipse at 35% 78%, #2867a862, transparent 72%), #142843}
+  radial-gradient(ellipse at 52% 47%, #6545a05c, transparent 61%),
+  radial-gradient(ellipse at 37% 76%, #254e8452, transparent 67%), #121417}
 #home-canvas{display:block; width:100%; height:240px}
 .home-bloom{position:absolute; inset:0; pointer-events:none; overflow:hidden}
 .home-bloom .bloom-cv{opacity:.9; filter:saturate(.95) drop-shadow(0 0 12px #9673ffaa)}
@@ -1086,8 +1086,8 @@ textarea,#jn-text{border:1px solid var(--line-2); background:var(--surface)}
 .ge-atlas-controls{display:flex; gap:4px; align-items:center}
 .ge-atlas-controls .btn{height:44px; min-width:44px; padding-inline:9px}
 .ge-atlas-controls button:disabled{opacity:.42; cursor:default}
-.ge-atlas-canvas{display:block; width:100%; height:clamp(360px,58vh,660px); height:clamp(360px,58svh,660px); touch-action:none; cursor:grab; background-color:#132742;
-  background-image:radial-gradient(ellipse at 64% 30%,#5f48a244,transparent 72%),linear-gradient(to right,#9dbbe01b 1px,transparent 1px),linear-gradient(to bottom,#9dbbe01b 1px,transparent 1px); background-size:auto,24px 24px,24px 24px}
+.ge-atlas-canvas{display:block; width:100%; height:clamp(360px,58vh,660px); height:clamp(360px,58svh,660px); touch-action:none; cursor:grab; background-color:#131518;
+  background-image:linear-gradient(to right,#b5bac61b 1px,transparent 1px),linear-gradient(to bottom,#b5bac61b 1px,transparent 1px); background-size:24px 24px}
 .ge-atlas-canvas:active{cursor:grabbing}
 .ge-atlas-meta{padding:9px 12px; border-bottom:1px solid var(--line); display:flex; flex-wrap:wrap; gap:5px 16px; justify-content:space-between; align-items:baseline}
 .ge-atlas-meta b{font-size:14px; font-weight:600; color:var(--signal)}
@@ -1098,18 +1098,16 @@ textarea,#jn-text{border:1px solid var(--line-2); background:var(--surface)}
 }
 
 /* Trame et panneaux communs */
-.backdrop{background:
-  radial-gradient(ellipse at 80% 6%, #7551b14d, transparent 54%),
-  radial-gradient(ellipse at 17% 27%, #255d9c75, transparent 63%),
-  linear-gradient(137deg,#192f4d,#132641 72%,#1b2b4d)}
+.backdrop{background:radial-gradient(ellipse at 32% 0%, #27292d, transparent 65%),
+  linear-gradient(137deg,#151619,#0c0d0f 72%,#151719)}
 .view{max-width:720px}
 #view-accueil,#view-genealogie{max-width:1330px}
 #view-genealogie > .page-head{min-height:116px}
 .topbar{padding:0 0 8px; border-bottom:1px solid var(--line)}
 .topmeta,.eyebrow,.kpi-label,.plate-note,.tile-fig,.kpi-value,.co-table td{font-family:var(--font-code)}
 .topmeta{font-size:11px; letter-spacing:.06em}
-.page-head:not(.home-head){padding-inline:12px; background-color:#172c48;
-  background-image:radial-gradient(ellipse at 78% 48%,#6746ad67,transparent 66%),linear-gradient(to right,#acc1de18 1px,transparent 1px),linear-gradient(to bottom,#acc1de18 1px,transparent 1px);
+.page-head:not(.home-head){padding-inline:12px; background-color:#191b1e;
+  background-image:radial-gradient(ellipse at 78% 48%,#62449d54,transparent 66%),linear-gradient(to right,#b5bac618 1px,transparent 1px),linear-gradient(to bottom,#b5bac618 1px,transparent 1px);
   background-size:auto,24px 24px,24px 24px; border:1px solid var(--line)}
 .page-head .plate{inset:0}
 .plate-note{top:10px; left:12px}
@@ -8814,9 +8812,9 @@ function createAtlas(select) {
     ctx.scale(scale, scale);
     const labelSize = Math.min(25, Math.max(12, 9.5 / scale));
     for (const band of layout.bands) {
-      ctx.fillStyle = '#a1bad314';
+      ctx.fillStyle = '#b2b7c113';
       ctx.fillRect(0, band.top, layout.width, band.bottom - band.top);
-      ctx.fillStyle = '#6687ab';
+      ctx.fillStyle = '#686f7b';
       ctx.fillRect(0, band.top, layout.width, Math.min(1 / scale, 4));
       if (scale >= .3) {
         ctx.fillStyle = '#b3c5ca';
@@ -8854,7 +8852,7 @@ function createAtlas(select) {
         continue;
       }
       const left = node.x - nodeWidth / 2, top = node.y - nodeHeight / 2;
-      ctx.fillStyle = selected ? '#304869' : '#1c344f';
+      ctx.fillStyle = selected ? '#33383e' : '#212429';
       ctx.fillRect(left, top, nodeWidth, nodeHeight);
       ctx.strokeStyle = selected ? '#d5ec9b' : highlighted ? '#a9ebdc' : '#46626e';
       ctx.lineWidth = 1 / scale;
