@@ -8,21 +8,22 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#132641">
 <style>
 :root{
-  /* Une seule planche pour toutes les sections : noir, filets clairs, une grotesque en deux graisses.
-     Mise en page : une vue qui défile par section, au-dessus d'un fond fixe. */
-  --bg:#000;
-  --surface:#0a0d11;
-  --raise:#12171d;
-  --line:rgba(222,232,244,.17);
-  --line-2:rgba(222,232,244,.36);
-  --rule:rgba(238,244,250,.74);
-  --ink:#f2f6fa;
-  --soft:#b9c3ce;
-  --dim:#8a95a2;
-  --accent:#ff9c73;
+  /* Bleu nuit, filets clairs et caractères monospace pour les valeurs.
+     Une vue défile par section au-dessus du fond fixe. */
+  --bg:#132641;
+  --surface:#192f4b;
+  --raise:#243e5e;
+  --line:#3a5472;
+  --line-2:#577b99;
+  --rule:#7593b0;
+  --ink:#f0f6ff;
+  --soft:#c5d6e8;
+  --dim:#aec1da;
+  --accent:#a9ebdc;
+  --signal:#d5ec9b;
   --good:#7fe3ad;
   --crit:#ff7488;
   --blue:#93b7ff;
@@ -869,10 +870,8 @@ body{letter-spacing:-.005em}
 .dt-rules{margin:0; padding-left:18px; display:flex; flex-direction:column; gap:6px; font-size:13.5px; line-height:1.45; color:var(--soft)}
 
 /* =====================================================================================
-   Planche lumineuse : une planche de botaniste imprimée sur du noir. Titres gras posés sur un
-   filet, colonnes de petites légendes, traits de rappel, aucun panneau ni angle rond. La couleur
-   vient de la lumière : corail des étamines, violet et bleu des pétales, vert des tiges.
-   Les fleurs et le voile du field log sont dessinés par Bloom, dans les .plate.
+   Planches lumineuses. Filets, légendes courtes et figures translucides.
+   Bloom dessine les fleurs et le voile du journal.
    ===================================================================================== */
 body{background:var(--bg)}
 .backdrop{position:fixed; inset:0; z-index:0; pointer-events:none;
@@ -904,25 +903,33 @@ body{background:var(--bg)}
 .crs.studying .page-head{min-height:0; border-bottom:0; padding-bottom:0}
 .crs.studying .plate,.crs.studying .plate-note{display:none}
 
-/* Accueil : le bouquet. Une fleur par section, un trait de rappel vers son chiffre. */
-.bouquet{position:relative; isolation:isolate; height:760px; height:clamp(660px, calc(100dvh - 92px), 820px); margin:-18px 0 0}
-.bouquet > .plate{inset:-60px -16px 0}
-.bouquet .home-head{position:absolute; top:22px; left:0; min-height:0; padding:0; border:0; width:52%}
-.home-key{position:absolute; top:22px; right:0; width:38%; text-align:right; font-size:11px; line-height:1.4; color:var(--soft)}
-.note{position:absolute; left:0; right:0; display:flex; align-items:center; gap:10px; color:inherit; text-decoration:none}
-.note.r{flex-direction:row-reverse; text-align:left}
-.note.l{text-align:right}
-.note::before{content:""; flex:none; width:var(--bloom)}
-.note i{flex:1 1 0; min-width:8px; height:1px; background:var(--line-2); position:relative}
-.note i::before{content:""; position:absolute; top:-1.5px; width:4px; height:4px; border-radius:50%; background:var(--ink)}
-.note.l i::before{left:0} .note.r i::before{right:0}
-.note span{flex:none; max-width:46%; display:flex; flex-direction:column; gap:1px; font-size:12px; line-height:1.25; color:var(--soft); font-variant-numeric:tabular-nums}
-.note b{font-weight:700; font-size:14px; letter-spacing:-.01em; color:var(--ink)}
-.note:active i{background:var(--ink)}
-.flog{position:absolute; left:0; right:0; bottom:0; display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; gap:2px 14px; min-height:64px; padding:10px 0 12px; border-bottom:1px solid var(--rule); color:var(--soft); font-size:12.5px; text-decoration:none}
-.flog b{font-size:16px; font-weight:700; letter-spacing:-.015em; color:var(--ink)}
-.flog span{font-variant-numeric:tabular-nums}
-.flog span:last-child{color:var(--ink)}
+/* Accueil */
+.home-head{display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; gap:16px}
+.home-head .eyebrow{margin-bottom:5px}
+.home-head .page-title{max-width:none; font-size:clamp(30px,5vw,60px); letter-spacing:-.055em}
+.home-deck{display:grid; gap:12px; align-items:start}
+.home-plot{border:1px solid var(--line); background:var(--surface); min-width:0}
+.panel-head{min-height:44px; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:9px 12px; border-bottom:1px solid var(--line)}
+.panel-head h2{font-size:14px; font-weight:600}
+.panel-head > span{font:11px var(--font-code); color:var(--dim)}
+.home-diagram{position:relative; isolation:isolate; background:
+  radial-gradient(ellipse at 50% 47%, #6041a65c, transparent 63%),
+  radial-gradient(ellipse at 35% 78%, #2867a862, transparent 72%), #142843}
+#home-canvas{display:block; width:100%; height:240px}
+.home-bloom{position:absolute; inset:0; pointer-events:none; overflow:hidden}
+.home-bloom .bloom-cv{opacity:.9; filter:saturate(.95) drop-shadow(0 0 12px #9673ffaa)}
+.home-index{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1px; background:var(--line); border-top:1px solid var(--line)}
+.home-index .note:last-child:nth-child(odd){grid-column:1 / -1}
+.note{min-width:0; min-height:45px; display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:7px; padding:6px 9px; background:var(--surface); color:var(--soft); text-decoration:none}
+.note i{width:5px; height:5px; background:var(--dim)}
+.note i.active{background:var(--accent); box-shadow:0 0 9px #a9ebdc48}
+.note b{min-width:0; font-size:12px; font-weight:600; color:var(--ink); overflow-wrap:anywhere}
+.note span{font:10.5px/1.2 var(--font-code); text-align:right}
+.note:hover,.tile:hover,.flog:hover{background:var(--raise)}
+.flog{display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:4px 12px; padding:8px 11px; border:1px solid var(--line); background:var(--surface); color:var(--soft); font-size:12px; text-decoration:none}
+.flog b{font-size:14px; font-weight:600; color:var(--ink)}
+.flog span{font:10.5px/1.2 var(--font-code)}
+.flog span:last-child{color:var(--accent); text-align:right}
 .flog .no{text-align:right}
 
 /* Titre posé sur son filet, partout où une fiche commence */
@@ -967,7 +974,7 @@ body{background:var(--bg)}
 .sk-row{grid-template-columns:minmax(0,1fr) 58px}
 .field input,.field select,.mu-in,.lib-add input{height:42px; padding:0 2px; border:0; border-bottom:1px solid var(--line-2); background:none}
 .field input:focus,.field select:focus,.mu-in:focus{border-bottom-color:var(--ink)}
-textarea,#jn-text{border:1px solid var(--line-2); background:rgba(0,0,0,.4)}
+textarea,#jn-text{border:1px solid var(--line-2); background:var(--surface)}
 ::placeholder{color:#626c78; opacity:1}
 .exo{background:none; border-color:var(--line-2); padding:6px 12px}
 .exo.on{background:color-mix(in srgb, var(--good) 12%, transparent)}
@@ -1070,15 +1077,64 @@ textarea,#jn-text{border:1px solid var(--line-2); background:rgba(0,0,0,.4)}
 .ge-tree-branch .ge-tree-members{position:relative; grid-template-columns:repeat(auto-fit,minmax(min(100%,78px),1fr))}
 .ge-tree-generation{display:grid; gap:8px; padding-left:10px; border-left:1px solid var(--line-2)}
 .ge-tree-generation h3{margin:0; font-size:13px; font-weight:500}
+.ge-tree-tools{display:grid; gap:8px 14px; align-items:start}
+.ge-tree-tools .ranges{min-width:0}
+.ge-tree-tools .seg{white-space:nowrap; padding-inline:10px}
+.ge-atlas{border:1px solid var(--line); background:var(--surface); min-width:0}
+.ge-atlas .panel-head{flex-wrap:wrap}
+.ge-atlas .panel-head h2{flex:1}
+.ge-atlas-controls{display:flex; gap:4px; align-items:center}
+.ge-atlas-controls .btn{height:44px; min-width:44px; padding-inline:9px}
+.ge-atlas-controls button:disabled{opacity:.42; cursor:default}
+.ge-atlas-canvas{display:block; width:100%; height:clamp(360px,58vh,660px); height:clamp(360px,58svh,660px); touch-action:none; cursor:grab; background-color:#132742;
+  background-image:radial-gradient(ellipse at 64% 30%,#5f48a244,transparent 72%),linear-gradient(to right,#9dbbe01b 1px,transparent 1px),linear-gradient(to bottom,#9dbbe01b 1px,transparent 1px); background-size:auto,24px 24px,24px 24px}
+.ge-atlas-canvas:active{cursor:grabbing}
+.ge-atlas-meta{padding:9px 12px; border-bottom:1px solid var(--line); display:flex; flex-wrap:wrap; gap:5px 16px; justify-content:space-between; align-items:baseline}
+.ge-atlas-meta b{font-size:14px; font-weight:600; color:var(--signal)}
+.ge-atlas-meta span{font:11px/1.45 var(--font-code); color:var(--soft)}
+.ge-atlas-guide{padding:7px 12px; border-top:1px solid var(--line); color:var(--dim); font-size:11px}
+@media (min-width:620px){
+  .ge-tree-tools{grid-template-columns:minmax(0,1fr) minmax(210px,auto)}
+}
 
-/* Grand écran : le bouquet reste en vue pendant que les fiches défilent */
-@media (min-width:1000px){
-  #view-accueil{max-width:1140px; display:grid; grid-template-columns:minmax(0,1.12fr) minmax(0,1fr); grid-template-rows:auto auto auto 1fr; gap:26px 72px; padding-left:32px; padding-right:32px}
-  #view-accueil > .topbar{grid-column:1 / -1}
-  .bouquet{grid-column:1; grid-row:2 / span 3; position:sticky; top:14px; height:min(calc(100dvh - 86px), 940px); margin:0}
-  #view-accueil > .tiles,#view-accueil > .block,#view-accueil > .foot{grid-column:2}
-  .bouquet .home-head .page-title{font-size:52px}
-  .note b{font-size:16px} .note span{font-size:13px}
+/* Trame et panneaux communs */
+.backdrop{background:
+  radial-gradient(ellipse at 80% 6%, #7551b14d, transparent 54%),
+  radial-gradient(ellipse at 17% 27%, #255d9c75, transparent 63%),
+  linear-gradient(137deg,#192f4d,#132641 72%,#1b2b4d)}
+.view{max-width:720px}
+#view-accueil,#view-genealogie{max-width:1330px}
+#view-genealogie > .page-head{min-height:116px}
+.topbar{padding:0 0 8px; border-bottom:1px solid var(--line)}
+.topmeta,.eyebrow,.kpi-label,.plate-note,.tile-fig,.kpi-value,.co-table td{font-family:var(--font-code)}
+.topmeta{font-size:11px; letter-spacing:.06em}
+.page-head:not(.home-head){padding-inline:12px; background-color:#172c48;
+  background-image:radial-gradient(ellipse at 78% 48%,#6746ad67,transparent 66%),linear-gradient(to right,#acc1de18 1px,transparent 1px),linear-gradient(to bottom,#acc1de18 1px,transparent 1px);
+  background-size:auto,24px 24px,24px 24px; border:1px solid var(--line)}
+.page-head .plate{inset:0}
+.plate-note{top:10px; left:12px}
+.bloom-cv{opacity:.83; filter:saturate(.64)}
+.btn.primary{background:var(--accent); border-color:var(--accent); color:#081310}
+.seg[aria-pressed="true"]{color:var(--accent); border-color:var(--accent)}
+.block > .block-title{border-bottom-color:var(--line-2)}
+.kpi{padding:10px; background:var(--surface); border:1px solid var(--line)}
+.tile{align-content:start; gap:5px 12px; padding:11px 12px; background:var(--surface); border:1px solid var(--line)}
+.tiles{gap:10px}
+.tile-head{border-color:var(--line); margin-bottom:5px}
+.tile h2{font-size:15px}
+.tile .go{color:var(--accent)}
+.tile-fig b{font:500 clamp(20px,4vw,32px)/1 var(--font-code)}
+.tile-fig,.tile .eyebrow{overflow-wrap:anywhere}
+.tile-fig small{color:var(--soft)}
+@media (max-width:480px){
+  .home-head{grid-template-columns:1fr; gap:10px}
+}
+@media (min-width:840px){
+  #view-accueil,#view-genealogie{padding-inline:28px}
+  .home-deck{grid-template-columns:minmax(0,.84fr) minmax(0,1.16fr)}
+  #home-canvas{height:325px}
+  .home-deck .tiles{display:block; columns:2; column-gap:10px}
+  .home-deck .tile{break-inside:avoid; margin-bottom:10px}
 }
 </style>
 </head>
@@ -1089,21 +1145,28 @@ textarea,#jn-text{border:1px solid var(--line-2); background:rgba(0,0,0,.4)}
 
   <!-- ============ Accueil ============ -->
   <section class="view" id="view-accueil" aria-labelledby="home-title">
-    <div class="topbar"><span class="topmeta">Hub personnel</span><span class="topmeta" id="home-clock"></span></div>
-    <div class="bouquet" id="bouquet">
-      <div class="plate" id="home-plate" aria-hidden="true"></div>
-      <header class="page-head home-head">
+    <div class="topbar"><span class="topmeta">Hub personnel</span><span class="topmeta" id="hub-status"></span></div>
+    <header class="home-head">
+      <div>
         <p class="eyebrow" id="home-date"></p>
-        <h1 class="page-title" id="home-title">Bonjour</h1>
-      </header>
-      <nav id="home-notes" aria-label="Sections"></nav>
+        <h1 class="page-title" id="home-title">Vue d’ensemble</h1>
+      </div>
       <a class="flog" href="#journal">
-        <b>Field log</b><span class="no" id="hero-no"></span>
+        <b>Journal</b><span class="no" id="hero-no"></span>
         <span id="hero-week"></span><span id="hero-count"></span>
       </a>
+    </header>
+    <div class="home-deck">
+      <section class="home-plot" aria-labelledby="home-map-title">
+        <header class="panel-head"><h2 id="home-map-title">Carte des sections</h2><span id="home-section-count"></span></header>
+        <div class="home-diagram">
+          <canvas id="home-canvas" aria-hidden="true"></canvas>
+          <div class="home-bloom" id="home-bloom" aria-hidden="true"></div>
+        </div>
+        <nav class="home-index" id="home-notes" aria-label="Sections"></nav>
+      </section>
+      <div class="tiles" id="home-tiles"></div>
     </div>
-
-    <div class="tiles" id="home-tiles"></div>
 
     <section class="block" aria-labelledby="backup-title">
       <h2 class="block-title" id="backup-title">Sauvegarde</h2>
@@ -1132,7 +1195,6 @@ textarea,#jn-text{border:1px solid var(--line-2); background:rgba(0,0,0,.4)}
       </details>
     </section>
 
-    <p class="foot" id="hub-status"></p>
   </section>
 
   <!-- ============ Caféine ============ -->
@@ -1454,12 +1516,31 @@ textarea,#jn-text{border:1px solid var(--line-2); background:rgba(0,0,0,.4)}
       <button type="button" class="btn primary" id="ge-tree-import">Importer l’arbre</button>
     </div>
     <section class="ge-tree" id="ge-tree" aria-label="Arbre familial" hidden>
-      <div class="field">
-        <label for="ge-person-query">Rechercher dans l’arbre</label>
-        <input type="search" id="ge-person-query" placeholder="Nom ou prénom" autocomplete="off">
-        <ul class="ge-tree-search" id="ge-person-results" aria-label="Personnes trouvées" hidden></ul>
-        <p class="empty" id="ge-person-empty" hidden>Aucune personne trouvée.</p>
+      <div class="ge-tree-tools">
+        <div class="field">
+          <label for="ge-person-query">Rechercher dans l’arbre</label>
+          <input type="search" id="ge-person-query" placeholder="Nom ou prénom" autocomplete="off">
+          <ul class="ge-tree-search" id="ge-person-results" aria-label="Personnes trouvées" hidden></ul>
+          <p class="empty" id="ge-person-empty" hidden>Aucune personne trouvée.</p>
+        </div>
+        <div class="ranges" role="group" aria-label="Affichage de l’arbre">
+          <button type="button" class="seg" id="ge-mode-all" aria-pressed="true">Arbre complet</button>
+          <button type="button" class="seg" id="ge-mode-near" aria-pressed="false">Proches</button>
+        </div>
       </div>
+      <section class="ge-atlas" id="ge-atlas" aria-labelledby="ge-atlas-title">
+        <header class="panel-head">
+          <h2 id="ge-atlas-title">Liens de parenté</h2>
+          <div class="ge-atlas-controls" role="group" aria-label="Commandes de la carte">
+            <button type="button" class="btn sm" id="ge-atlas-out" aria-label="Zoom arrière">−</button>
+            <button type="button" class="btn sm" id="ge-atlas-in" aria-label="Zoom avant">+</button>
+            <button type="button" class="btn sm" id="ge-atlas-fit">Vue entière</button>
+          </div>
+        </header>
+        <div class="ge-atlas-meta"><b id="ge-atlas-selected" aria-live="polite"></b><span id="ge-atlas-summary"></span></div>
+        <canvas id="ge-atlas-canvas" class="ge-atlas-canvas" tabindex="0" aria-label="Carte interactive de l’arbre" aria-describedby="ge-atlas-guide"></canvas>
+        <p id="ge-atlas-guide" class="ge-atlas-guide">Glisse pour te déplacer. Zoome ou sélectionne une personne pour lire les noms.</p>
+      </section>
       <div class="ge-tree-map" id="ge-tree-map"></div>
     </section>
     <div id="ge-overview"></div>
@@ -1551,12 +1632,10 @@ function route() {
 
 /* ---------- Accueil ---------- */
 function renderHome() {
-  const now = new Date(), h = now.getHours();
+  const now = new Date();
   $('#home-date').textContent = new Intl.DateTimeFormat('fr-FR', {weekday: 'long', day: 'numeric', month: 'long'}).format(now);
-  $('#home-title').textContent = h >= 5 && h < 18 ? 'Bonjour' : 'Bonsoir';
   const tiles = plateIds().map(id => ({id, t: sections[id].tile()}));
   const log = sections.journal ? sections.journal.tile() : null;
-  $('#home-clock').textContent = dayStamp();
   $('#hero-no').textContent = `Jour ${dayOfYear()}`;
   $('#hero-week').textContent = log ? log.note : '';
   $('#hero-count').textContent = log ? `${log.habits} →` : '';
@@ -1571,37 +1650,93 @@ function renderHome() {
     </a>`;
   }).join('');
   status();
-  drawBouquet(tiles);
+  drawHomeMap(tiles);
 }
 
 /* ---------- Planches ----------
-   Chaque section a sa fleur (voir Bloom) : son ouverture est le `p` renvoyé par tile(), de 0 à 1, et `pl` dit
-   de quoi c'est la part. L'accueil les réunit ; le field log a son voile, un dessin par jour. */
+   Les sections utilisent la progression renvoyée par tile() pour la carte d’accueil et leur planche. */
 const dayOfYear = () => { const n = new Date(); return Math.floor((n - new Date(n.getFullYear(), 0, 0)) / 864e5); };
 const dayStamp = () => { const n = new Date(); return `${String(n.getDate()).padStart(2, '0')}.${String(n.getMonth() + 1).padStart(2, '0')}.${n.getFullYear()}`; };
 const plateIds = () => VIEWS.slice(1).filter(id => sections[id] && !sections[id].hidden);
 const part = t => Number.isFinite(t.p) ? Math.max(0, Math.min(1, t.p)) : 0;
-/* The bouquet: one row per section, flowers alternating right and left, all in the plate's own pixels. */
-function bouquetRows(W, H, n) {
-  const top = W > 480 ? 142 : 122, step = (H - top - 88) / n, r = Math.min(W * .27, step * 1.28, 176);
-  return Array.from({length: n}, (_, i) => {
-    const left = i % 2 === 1;
-    return {left, x: left ? .28 : .72, base: top + step * (i + 1) - 4, top: top + step * i, step, r};
-  });
-}
-function drawBouquet(tiles) {
-  const el = $('#home-plate'), ids = tiles.map(t => t.id);
-  const W = el.clientWidth, H = el.clientHeight;
-  if (!W || !H) return;
-  const pad = (W - $('#bouquet').clientWidth) / 2, off = H - $('#bouquet').clientHeight;
-  const rows = bouquetRows(W, H, ids.length);
-  $('#home-notes').innerHTML = tiles.map(({id, t}, i) => {
-    const q = rows[i], f = t.figure, half = q.r * (.24 + .60 * part(t));   // the leader line stops at the petals
-    return `<a class="note ${q.left ? 'l' : 'r'}" href="#${id}" style="top:${(q.top - off + (i ? 0 : 14)).toFixed(0)}px; height:${q.step.toFixed(0)}px; --bloom:${(W * .28 + half - pad - 8).toFixed(0)}px">
-      <i aria-hidden="true"></i><span><b>${esc(sections[id].short || sections[id].title)}</b>${f ? `${esc(f.v)}${f.u ? ' ' + esc(f.u) : ''}` : 'À commencer'}</span></a>`;
+function drawHomeMap(tiles) {
+  $('#home-section-count').textContent = `${tiles.length} sections`;
+  $('#home-notes').innerHTML = tiles.map(({id, t}) => {
+    const f = t.figure;
+    return `<a class="note" href="#${id}"><i class="${f ? 'active' : ''}" aria-hidden="true"></i>
+      <b>${esc(sections[id].short || sections[id].title)}</b><span>${f ? esc([f.v, f.u].filter(value => value != null && value !== '').join(' ')) : '—'}</span></a>`;
   }).join('');
-  if (window.Bloom) Bloom.show(el, {id: 'accueil', layout: (w, h) => bouquetRows(w, h, ids.length).map((q, i) => ({
-    sp: ids[i], x: q.x, y: q.base / h, r: q.r, open: part(tiles[i].t), seed: i + 1, tx: .44, tz: q.left ? .2 : -.2, bx: .5 + (q.x - .5) * .16}))});
+  const canvas = $('#home-canvas'), ctx = canvas.getContext('2d');
+  const w = canvas.clientWidth, h = canvas.clientHeight, dpr = Math.min(devicePixelRatio || 1, 2);
+  if (!ctx || !w || !h || !tiles.length) return;
+  canvas.width = Math.round(w * dpr);
+  canvas.height = Math.round(h * dpr);
+  ctx.scale(dpr, dpr);
+  const cx = w / 2, cy = h / 2, rx = Math.min(w * .285, h * .53), ry = h * .33;
+  const tau = 2 * Math.PI;
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = '#7e9bc72c';
+  ctx.beginPath();
+  for (let x = cx % 20; x < w; x += 20) { ctx.moveTo(x, 0); ctx.lineTo(x, h); }
+  for (let y = cy % 20; y < h; y += 20) { ctx.moveTo(0, y); ctx.lineTo(w, y); }
+  ctx.stroke();
+  ctx.strokeStyle = '#8eaad48c';
+  ctx.setLineDash([2, 5]);
+  ctx.beginPath();
+  ctx.moveTo(cx, 12); ctx.lineTo(cx, h - 12);
+  ctx.moveTo(12, cy); ctx.lineTo(w - 12, cy);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  function project(lat, lon) {
+    const x = Math.cos(lat) * Math.cos(lon), y = Math.sin(lat), z = Math.cos(lat) * Math.sin(lon);
+    const tilted = y * .86 - z * .51;
+    return [cx + rx * (x * .96 - tilted * .28), cy + ry * (x * .28 + tilted * .96), y * .51 + z * .86];
+  }
+  for (let pass = 0; pass < 2; pass++) {
+    const front = pass === 1;
+    ctx.strokeStyle = front ? '#a4bfdba1' : '#6a81b050';
+    ctx.lineWidth = .65;
+    ctx.beginPath();
+    function trace(sample) {
+      let linked = false;
+      for (let i = 0; i <= 56; i++) {
+        const [x, y, depth] = sample(i / 56);
+        if ((depth >= 0) !== front) { linked = false; continue; }
+        if (linked) ctx.lineTo(x, y); else ctx.moveTo(x, y);
+        linked = true;
+      }
+    }
+    for (let i = -5; i <= 5; i++) trace(t => project(i * Math.PI / 12, t * tau));
+    for (let i = 0; i < 16; i++) trace(t => project((t - .5) * Math.PI, i * tau / 16));
+    ctx.stroke();
+  }
+  ctx.font = '10px ui-monospace, monospace';
+  ctx.textBaseline = 'middle';
+  tiles.forEach(({id, t}, i) => {
+    const angle = -Math.PI * .5 + tau * i / tiles.length;
+    const progress = Number.isFinite(t.p) ? part(t) : 0;
+    const x = Math.cos(angle), y = Math.sin(angle);
+    const [dotX, dotY] = [cx + x * rx * (.72 + .28 * progress), cy + y * ry * (.72 + .28 * progress)];
+    const [endX, endY] = [cx + x * rx * 1.22, cy + y * ry * 1.27];
+    ctx.strokeStyle = '#b2c5e0a6';
+    ctx.beginPath(); ctx.moveTo(dotX, dotY); ctx.lineTo(endX, endY); ctx.stroke();
+    ctx.fillStyle = t.figure ? '#d5ec9b' : '#93abb3';
+    ctx.fillRect(dotX - 2, dotY - 2, 4, 4);
+    if (w >= 320) {
+      const label = sections[id].short || sections[id].title;
+      const labelX = Math.max(5, Math.min(w - ctx.measureText(label).width - 5, endX - ctx.measureText(label).width / 2));
+      ctx.fillStyle = '#d1e2e4';
+      ctx.fillText(label, labelX, endY + (y > 0 ? 9 : -9));
+    }
+  });
+  if (window.Bloom) Bloom.show($('#home-bloom'), {
+    id: 'accueil',
+    layout: (width, height) => [{
+      sp: 'home', x: .51, y: .65, r: Math.min(width * .29, height * .48), open: .79,
+      seed: 8, tx: .44, tz: -.24, bx: .57, by: .94, gain: .74
+    }]
+  });
 }
 /* A section's own plate: its flower behind the title, or the veil for the field log. */
 function drawPlate(id) {
@@ -1704,6 +1839,7 @@ window.Bloom = (() => {
 /* n pétales par couronne, couronnes, largeur, angles de la coupe ouverte (rad), évasement, froissé, étamines,
    puis quatre couleurs : cœur, chair, contre-jour, reflet. */
 const SPECIES = {
+  home:    {n: 6, l: 3, w: .65, a0: .18, a1: 1.33, fl: .24, ruf: .12, st: 1.1, c: ['#9b93ff', '#53409c', '#b6d2ff', '#ad73ff']},
   muscu:   {n: 5, l: 2, w: .78, a0: .10, a1: 1.15, fl: .16, ruf: .10, st: 1.0, c: ['#ff6b4a', '#6d62ff', '#b7d2ff', '#4fd8a0']},
   metrics: {n: 7, l: 2, w: .50, a0: .20, a1: .95, fl: .20, ruf: .07, st: .8, c: ['#ffab5e', '#2fb6c8', '#c4f1ff', '#7a7bff']},
   budget:  {n: 4, l: 2, w: .92, a0: .30, a1: 1.45, fl: .10, ruf: .06, st: .6, c: ['#e6ff8a', '#2fae7c', '#d2ffe6', '#4f8dff']},
@@ -8356,7 +8492,7 @@ const {esc} = Hub;
 const state = Hub.store.read(KEY) || {};
 const PREVIEW_PREFIX = '#genealogie?apercu=';
 let preview = null;
-let tree = null, treeLoad = null, treeStorage = null, focusId = '';
+let tree = null, treeLoad = null, treeStorage = null, focusId = '', treeMode = 'all';
 const fmt = new Intl.NumberFormat('fr-FR');
 const year = n => Number.isInteger(n) && n > 0 && n <= 9999;
 const period = (start, end) => start === end ? String(start) : `${start}–${end}`;
@@ -8491,6 +8627,325 @@ async function treeRecord(value) {
 function useTree(value, preferred) {
   tree = value;
   focusId = [preferred, tree.root].find(id => tree.people.has(id)) || tree.people.keys().next().value;
+  atlas.load(value);
+}
+
+/* La carte garde une fiche par personne et un raccord par famille du fichier. */
+function layoutAtlas(data) {
+  const nodes = new Map([...data.people].map(([id, person]) => [id, {
+    id, person, parents: new Set(), children: new Set(), neighbours: new Set(), rank: 0, order: 0
+  }]));
+  const links = [];
+  for (const family of data.families.values()) {
+    const parents = family.parents.map(id => nodes.get(id)).filter(Boolean);
+    const children = family.children.map(id => nodes.get(id)).filter(Boolean);
+    const members = [...new Set([...parents, ...children])];
+    if (members.length < 2) continue;
+    links.push({parents, children});
+    const first = members[0];
+    for (const member of members.slice(1)) {
+      first.neighbours.add(member);
+      member.neighbours.add(first);
+    }
+    for (const parent of parents) for (const child of children) {
+      if (parent === child) continue;
+      parent.children.add(child);
+      child.parents.add(parent);
+    }
+  }
+
+  const remaining = new Map([...nodes.values()].map(node => [node, node.parents.size]));
+  const queue = [...nodes.values()].filter(node => !remaining.get(node));
+  for (let i = 0; i < queue.length; i++) {
+    const node = queue[i];
+    for (const child of node.children) {
+      child.rank = Math.max(child.rank, node.rank + 1);
+      const count = remaining.get(child) - 1;
+      remaining.set(child, count);
+      if (!count) queue.push(child);
+    }
+  }
+  // Les références circulaires restent visibles sur la carte, sans propagation de leur rang.
+  const seen = new Set(), components = [], unlinked = [];
+  for (const node of nodes.values()) {
+    if (seen.has(node)) continue;
+    const component = [node];
+    seen.add(node);
+    for (let i = 0; i < component.length; i++) {
+      for (const sibling of component[i].neighbours) {
+        if (seen.has(sibling)) continue;
+        seen.add(sibling);
+        component.push(sibling);
+      }
+    }
+    if (component.length === 1) unlinked.push(node);
+    else components.push(component);
+  }
+  components.sort((a, b) => b.length - a.length);
+  const bands = [];
+  const columns = Math.max(2, Math.min(20, Math.ceil(Math.sqrt(nodes.size) * .85)));
+  const columnWidth = 144, rowHeight = 61, margin = 32;
+  const width = Math.min(columns, Math.max(2, nodes.size)) * columnWidth + margin * 2;
+  let height = 16, depth = 1;
+
+  function band(label, members) {
+    const top = height;
+    height += 28;
+    for (let i = 0; i < members.length; i += columns) {
+      const row = members.slice(i, i + columns);
+      const offset = (width - row.length * columnWidth) * .5;
+      for (const [j, node] of row.entries()) {
+        node.x = offset + (j + .5) * columnWidth;
+        node.y = height + (rowHeight - 10) / 2;
+      }
+      height += rowHeight;
+    }
+    bands.push({label, top, bottom: height});
+    height += 8;
+  }
+  for (const [index, component] of components.entries()) {
+    const ranks = new Map();
+    for (const node of component) {
+      if (!ranks.has(node.rank)) ranks.set(node.rank, []);
+      ranks.get(node.rank).push(node);
+    }
+    for (const [rank, members] of [...ranks].sort((a, b) => a[0] - b[0])) {
+      for (const [i, node] of members.entries()) node.order = (i + .5) / members.length;
+      const order = node => {
+        const parents = [...node.parents].filter(parent => parent.rank < rank);
+        return parents.length ? parents.reduce((sum, parent) => sum + parent.order, 0) / parents.length : node.order;
+      };
+      members.sort((a, b) => order(a) - order(b));
+      for (const [i, node] of members.entries()) node.order = (i + .5) / members.length;
+      band((index ? 'Branche ' + (index + 1) + ' · ' : '') + 'Génération ' + (rank + 1), members);
+      depth = Math.max(depth, rank + 1);
+    }
+    height += 16;
+  }
+  if (unlinked.length) band('Personnes sans lien dans le fichier', unlinked);
+  return {nodes, links, bands, width, height, depth};
+}
+
+function createAtlas(select) {
+  const canvas = $('atlas-canvas'), ctx = canvas.getContext('2d');
+  const camera = {x: 0, y: 0, scale: 0, w: 0, h: 0};
+  const pointers = new Map();
+  let layout = null, active = '', branch = new Set(), moved = false, frame = 0;
+  const fitScale = () => Math.min(
+    (camera.w - 24) / layout.width, (camera.h - 24) / layout.height, 1
+  );
+  const minScale = () => Math.min(.13, fitScale());
+  const maxScale = 1.8;
+  const nodeWidth = 132, nodeHeight = 41;
+
+  function constrain() {
+    for (const [axis, size, view] of [['x', 'width', 'w'], ['y', 'height', 'h']]) {
+      const occupied = layout[size] * camera.scale, available = camera[view];
+      camera[axis] = occupied < available ? (available - occupied) / 2
+        : Math.min(22, Math.max(available - occupied - 22, camera[axis]));
+    }
+  }
+
+  function schedule() {
+    if (!frame) frame = requestAnimationFrame(draw);
+  }
+
+  function fit() {
+    if (!layout || camera.w < 25 || camera.h < 25) return;
+    camera.scale = fitScale();
+    camera.x = (camera.w - layout.width * camera.scale) / 2;
+    camera.y = (camera.h - layout.height * camera.scale) / 2;
+    schedule();
+  }
+
+  function setFocus(id, center = false) {
+    if (!layout || !layout.nodes.has(id)) return;
+    const node = layout.nodes.get(id);
+    active = id;
+    branch = new Set([node]);
+    for (const relation of ['parents', 'children']) {
+      const reached = new Set([node]), pending = [node];
+      for (let i = 0; i < pending.length; i++) for (const relative of pending[i][relation]) {
+        if (reached.has(relative)) continue;
+        reached.add(relative);
+        branch.add(relative);
+        pending.push(relative);
+      }
+    }
+    if (center && camera.w && camera.h) {
+      camera.scale = Math.max(camera.scale, .86);
+      camera.x = camera.w / 2 - node.x * camera.scale;
+      camera.y = camera.h / 2 - node.y * camera.scale;
+      constrain();
+    }
+    schedule();
+  }
+
+  function zoom(factor, x = camera.w / 2, y = camera.h / 2, previousX = x, previousY = y) {
+    if (!layout || !camera.scale) return;
+    const scale = Math.max(minScale(), Math.min(maxScale, camera.scale * factor));
+    const ratio = scale / camera.scale;
+    camera.x = x - (previousX - camera.x) * ratio;
+    camera.y = y - (previousY - camera.y) * ratio;
+    camera.scale = scale;
+    constrain();
+    schedule();
+  }
+
+  function draw() {
+    frame = 0;
+    if (!ctx || !layout) return;
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (w < 25 || h < 25) return;
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    const pixelsW = Math.round(w * dpr), pixelsH = Math.round(h * dpr);
+    if (canvas.width !== pixelsW || canvas.height !== pixelsH) {
+      canvas.width = pixelsW; canvas.height = pixelsH;
+    }
+    camera.x += (w - camera.w) / 2;
+    camera.y += (h - camera.h) / 2;
+    camera.w = w; camera.h = h;
+    if (!camera.scale) fit();
+    constrain();
+    const {x, y, scale} = camera;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+    const labelSize = Math.min(25, Math.max(12, 9.5 / scale));
+    for (const band of layout.bands) {
+      ctx.fillStyle = '#a1bad314';
+      ctx.fillRect(0, band.top, layout.width, band.bottom - band.top);
+      ctx.fillStyle = '#6687ab';
+      ctx.fillRect(0, band.top, layout.width, Math.min(1 / scale, 4));
+      if (scale >= .3) {
+        ctx.fillStyle = '#b3c5ca';
+        ctx.font = labelSize + 'px ui-monospace, monospace';
+        const labelX = Math.max(14, (10 - x) / scale);
+        ctx.fillText(band.label, labelX, band.top + labelSize + 4);
+      }
+    }
+    for (const {parents, children} of layout.links) {
+      const members = [...parents, ...children];
+      const jointX = members.reduce((sum, node) => sum + node.x, 0) / members.length;
+      const start = parents.reduce((row, node) => Math.max(row, node.y), -Infinity) + nodeHeight / 2;
+      const end = children.reduce((row, node) => Math.min(row, node.y), Infinity) - nodeHeight / 2;
+      const jointY = !parents.length ? end - 10 : !children.length ? start + 10 : (start + end) / 2;
+      const highlighted = members.filter(node => branch.has(node)).length > 1;
+      ctx.strokeStyle = highlighted ? (scale < .43 ? '#93d3b997' : '#93d3b9') : '#6a97a46b';
+      ctx.lineWidth = (highlighted ? .86 : .52) / scale;
+      ctx.beginPath();
+      for (const [group, offset] of [[parents, nodeHeight / 2], [children, -nodeHeight / 2]]) {
+        for (const node of group) {
+          const nodeY = node.y + offset, bendY = (nodeY + jointY) / 2;
+          ctx.moveTo(node.x, nodeY);
+          ctx.bezierCurveTo(node.x, bendY, jointX, bendY, jointX, jointY);
+        }
+      }
+      ctx.stroke();
+    }
+    for (const node of layout.nodes.values()) {
+      if (node.x * scale + x < -90 || node.x * scale + x > w + 90 || node.y * scale + y < -40 || node.y * scale + y > h + 40) continue;
+      const selected = node.id === active, highlighted = branch.has(node);
+      if (scale < .43) {
+        const dot = (selected ? 5 : highlighted ? 3 : 2) / scale;
+        ctx.fillStyle = selected ? '#d5ec9b' : highlighted ? '#a9ebdc' : '#88a4ae';
+        ctx.fillRect(node.x - dot / 2, node.y - dot / 2, dot, dot);
+        continue;
+      }
+      const left = node.x - nodeWidth / 2, top = node.y - nodeHeight / 2;
+      ctx.fillStyle = selected ? '#304869' : '#1c344f';
+      ctx.fillRect(left, top, nodeWidth, nodeHeight);
+      ctx.strokeStyle = selected ? '#d5ec9b' : highlighted ? '#a9ebdc' : '#46626e';
+      ctx.lineWidth = 1 / scale;
+      ctx.strokeRect(left, top, nodeWidth, nodeHeight);
+      ctx.fillStyle = '#eef5f3';
+      ctx.font = '13px system-ui, sans-serif';
+      ctx.fillText(node.person.name || 'Nom inconnu', left + 6, top + 16, nodeWidth - 12);
+      ctx.fillStyle = '#b3c5ca';
+      ctx.font = '10px ui-monospace, monospace';
+      ctx.fillText(life(node.person), left + 6, top + 32, nodeWidth - 12);
+    }
+    $('atlas-out').disabled = scale <= minScale() + .001;
+    $('atlas-in').disabled = scale >= maxScale - .001;
+  }
+
+  function point(event) {
+    const bounds = canvas.getBoundingClientRect();
+    return {x: event.clientX - bounds.left, y: event.clientY - bounds.top};
+  }
+
+  function gesture() {
+    const [a, b] = pointers.values();
+    return b ? {x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, distance: Math.hypot(a.x - b.x, a.y - b.y)}
+      : {x: a.x, y: a.y, distance: 0};
+  }
+  canvas.addEventListener('pointerdown', event => {
+    if (event.button !== 0 || !layout || !camera.scale || pointers.size >= 2) return;
+    if (!pointers.size) moved = false;
+    else moved = true;
+    pointers.set(event.pointerId, point(event));
+    canvas.setPointerCapture(event.pointerId);
+  });
+  canvas.addEventListener('pointermove', event => {
+    if (!pointers.has(event.pointerId)) return;
+    const before = gesture();
+    pointers.set(event.pointerId, point(event));
+    const after = gesture();
+    if (Math.hypot(after.x - before.x, after.y - before.y) > 1) moved = true;
+    const factor = before.distance ? after.distance / before.distance : 1;
+    zoom(factor || 1, after.x, after.y, before.x, before.y);
+  });
+  canvas.addEventListener('pointerup', event => {
+    if (!pointers.has(event.pointerId)) return;
+    pointers.delete(event.pointerId);
+    if (moved || pointers.size) return;
+    const p = point(event), x = (p.x - camera.x) / camera.scale, y = (p.y - camera.y) / camera.scale;
+    let nearest = null, distance = Infinity;
+    for (const node of layout.nodes.values()) {
+      const dx = Math.abs(node.x - x), dy = Math.abs(node.y - y);
+      const near = camera.scale < .43 ? Math.hypot(dx, dy) * camera.scale <= 10
+        : dx <= nodeWidth / 2 && dy <= nodeHeight / 2;
+      if (!near || Math.hypot(dx, dy) >= distance) continue;
+      nearest = node;
+      distance = Math.hypot(dx, dy);
+    }
+    if (nearest) select(nearest.id);
+  });
+  canvas.addEventListener('pointercancel', event => pointers.delete(event.pointerId));
+  canvas.addEventListener('wheel', event => {
+    if (!event.ctrlKey && !event.metaKey) return;
+    event.preventDefault();
+    const p = point(event);
+    zoom(Math.exp(-event.deltaY * .006), p.x, p.y);
+  }, {passive: false});
+  canvas.addEventListener('keydown', event => {
+    const shift = {ArrowLeft: [35, 0], ArrowRight: [-35, 0], ArrowUp: [0, 35], ArrowDown: [0, -35]}[event.key];
+    if (shift) zoom(1, camera.w / 2 + shift[0], camera.h / 2 + shift[1], camera.w / 2, camera.h / 2);
+    else if (['=', '+', '-'].includes(event.key)) zoom(event.key === '-' ? 1 / 1.4 : 1.4);
+    else if (event.key === 'Home') fit();
+    else return;
+    event.preventDefault();
+  });
+  $('atlas-in').addEventListener('click', () => zoom(1.48));
+  $('atlas-out').addEventListener('click', () => zoom(1 / 1.48));
+  $('atlas-fit').addEventListener('click', fit);
+  new ResizeObserver(schedule).observe(canvas);
+
+  return {
+    load(data) {
+      layout = layoutAtlas(data);
+      camera.scale = 0;
+      setFocus(focusId);
+      $('atlas-summary').textContent = [
+        [data.people.size, 'personne'],
+        [data.families.size, 'famille'],
+        [layout.depth, 'génération']
+      ].map(([count, label]) => fmt.format(count) + ' ' + label + (count > 1 ? 's' : '')).join(' · ');
+    },
+    setFocus,
+    schedule
+  };
 }
 
 function parentsOf(id) {
@@ -8517,6 +8972,16 @@ function renderTree() {
   $('tree').hidden = !tree;
   $('tree-empty').hidden = !!tree;
   if (!tree) return;
+  const all = treeMode === 'all';
+  $('mode-all').setAttribute('aria-pressed', String(all));
+  $('mode-near').setAttribute('aria-pressed', String(!all));
+  $('atlas').hidden = !all;
+  $('tree-map').hidden = all;
+  if (all) {
+    $('atlas-selected').textContent = tree.people.get(focusId).name || 'Nom inconnu';
+    atlas.schedule();
+    return;
+  }
 
   const parents = parentsOf(focusId).map(parent => {
     const grandparents = parentsOf(parent).filter(id => id !== focusId);
@@ -8560,16 +9025,25 @@ $('person-query').addEventListener('input', () => {
   $('person-results').innerHTML = matches.map(id => `<li>${treeNode(id)}</li>`).join('');
 });
 
-$('tree').addEventListener('click', event => {
-  const id = event.target.closest('button[data-person]')?.dataset.person;
+function selectPerson(id) {
   if (!tree?.people.has(id)) return;
   focusId = state.person = id;
   Hub.store.write(KEY, state);
   $('person-query').value = '';
   $('person-results').hidden = true;
   $('person-empty').hidden = true;
+  atlas.setFocus(id, treeMode === 'all');
   renderTree();
-  $('tree-map').querySelector('h2').focus();
+  if (treeMode === 'all') $('atlas-canvas').focus({preventScroll: true});
+  else $('tree-map').querySelector('h2').focus();
+}
+
+const atlas = createAtlas(selectPerson);
+$('mode-all').addEventListener('click', () => { treeMode = 'all'; renderTree(); });
+$('mode-near').addEventListener('click', () => { treeMode = 'near'; renderTree(); });
+$('tree').addEventListener('click', event => {
+  const id = event.target.closest('button[data-person]')?.dataset.person;
+  if (id) selectPerson(id);
 });
 
 function tile(g = state.overview, source = state.source) {
