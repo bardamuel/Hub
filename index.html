@@ -8453,7 +8453,7 @@ $('file').addEventListener('change', async event => {
     const result = /\.json$/i.test(file.name)
       ? readArchives(await file.text()) : readGedcom(await file.arrayBuffer());
     state.overview = result.overview;
-    if (result.source && !state.source) {
+    if (result.source) {
       state.source = result.source;
       $('url').value = result.source;
     }
