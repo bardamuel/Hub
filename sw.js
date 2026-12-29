@@ -1,8 +1,8 @@
 /* Hub personnel : fonctionnement hors ligne.
    La page est servie depuis le cache quand il n'y a pas de réseau ;
    en ligne, la version la plus récente est récupérée et remplace celle du cache. */
-const CACHE = 'hub-2026-12-29.10';
-const FILES = ['./', './index.html', './fleur.webp'];
+const CACHE = 'hub-2026-12-29.11';
+const FILES = ['./', './index.html', './fleur.webp', './dossiers.webp'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
