@@ -1044,6 +1044,8 @@ textarea,#jn-text{border:1px solid var(--line-2); background:rgba(0,0,0,.4)}
 
 /* Généalogie */
 .ge-source{display:inline-flex; align-items:center; text-decoration:none}
+.ge-archives{display:grid; gap:18px}
+.ge .kpi-value{font-size:clamp(23px,7vw,32px); overflow-wrap:anywhere}
 .ge-reperes{list-style:none; margin:0; padding:0}
 .ge-reperes li{display:grid; grid-template-columns:4ch minmax(0,1fr); gap:1px 14px; padding:9px 0; border-top:1px solid var(--line); overflow-wrap:anywhere}
 .ge-reperes li:first-child{border-top:0; padding-top:0}
@@ -1425,6 +1427,10 @@ textarea,#jn-text{border:1px solid var(--line-2); background:rgba(0,0,0,.4)}
       <h1 class="page-title" id="ge-title">Généalogie</h1>
     </header>
 
+    <div class="row-actions" id="ge-preview-actions" hidden>
+      <button type="button" class="btn primary" id="ge-preview-save">Garder dans mon Hub</button>
+      <button type="button" class="btn" id="ge-preview-cancel">Fermer l’aperçu</button>
+    </div>
     <div id="ge-overview"></div>
     <div class="row-actions" id="ge-source-row" hidden>
       <a class="btn ge-source" id="ge-source" target="_blank" rel="noopener noreferrer">Ouvrir la source ↗</a>
@@ -1497,6 +1503,7 @@ function status() {
 /* ---------- Navigation ---------- */
 function current() {
   const h = location.hash.slice(1);
+  if (h.startsWith('genealogie?apercu=')) return 'genealogie';
   return VIEWS.includes(h) ? h : 'accueil';
 }
 function route() {
@@ -8315,6 +8322,8 @@ const KEY = 'hub-genealogie.v1';
 const $ = id => document.getElementById('ge-' + id);
 const {esc} = Hub;
 const state = Hub.store.read(KEY) || {};
+const PREVIEW_PREFIX = '#genealogie?apercu=';
+let preview = null;
 const fmt = new Intl.NumberFormat('fr-FR');
 const year = n => Number.isInteger(n) && n > 0 && n <= 9999;
 const period = (start, end) => start === end ? String(start) : `${start}–${end}`;
@@ -8375,8 +8384,7 @@ function readGedcom(bytes) {
   return {overview: {kind: 'gedcom', people: people.size, families: families.size, first, last}};
 }
 
-function tile() {
-  const g = state.overview;
+function tile(g = state.overview, source = state.source) {
   if (g?.kind === 'gedcom') {
     return {
       figure: {v: fmt.format(g.people), l: 'personnes'},
@@ -8395,13 +8403,16 @@ function tile() {
   }
   return {
     eyebrow: '',
-    text: sourceUrl(state.source) ? 'Ouvrir la source de l’arbre' : 'Lier l’arbre familial'
+    text: sourceUrl(source) ? 'Ouvrir la source de l’arbre' : 'Lier l’arbre familial'
   };
 }
 
 function render() {
-  const source = sourceUrl(state.source), g = state.overview, info = tile();
+  const source = sourceUrl(preview?.source || state.source);
+  const g = preview?.overview || state.overview, info = tile(g, source);
   const link = $('source');
+  $('preview-actions').hidden = !preview;
+  $('settings').hidden = !!preview;
   $('source-row').hidden = !source;
   if (source) link.href = source;
   else link.removeAttribute('href');
@@ -8415,23 +8426,71 @@ function render() {
       ${dates ? `<div class="kpi"><span class="kpi-label">Années de naissance relevées</span><strong class="kpi-value">${dates}</strong></div>` : ''}
     </div>`;
   } else if (g?.kind === 'archives') {
-    $('overview').innerHTML = `<section class="block" aria-labelledby="ge-reperes-title">
-      <h2 class="block-title" id="ge-reperes-title">Repères documentés</h2>
-      <ul class="ge-reperes">${g.records.map(r => `<li>
-        <time datetime="${esc(String(r.year).padStart(4, '0'))}">${esc(r.year)}</time>
-        <b>${esc(r.title)}</b><span class="block-text">${esc(r.place)}</span>
-      </li>`).join('')}</ul>
-    </section>`;
+    $('overview').innerHTML = `<div class="ge-archives">
+      <div class="kpis">
+        <div class="kpi"><span class="kpi-label">Repères</span><strong class="kpi-value">${g.records.length}</strong></div>
+        <div class="kpi"><span class="kpi-label">Période documentée</span><strong class="kpi-value">${esc(info.text)}</strong></div>
+      </div>
+      <section class="block" aria-labelledby="ge-reperes-title">
+        <h2 class="block-title" id="ge-reperes-title">Actes et repères</h2>
+        <ol class="ge-reperes" role="list">${g.records.map(r => `<li>
+          <time datetime="${esc(String(r.year).padStart(4, '0'))}">${esc(r.year)}</time>
+          <b>${esc(r.title)}</b><span class="block-text">${esc(r.place)}</span>
+        </li>`).join('')}</ol>
+      </section>
+    </div>`;
   } else {
     $('overview').innerHTML = '<p class="empty">Ajoute un fichier GEDCOM pour afficher les chiffres de ton arbre.</p>';
   }
 }
 
-function show() {
+function saveOverview(result) {
+  state.overview = result.overview;
+  if (result.source) state.source = result.source;
   $('url').value = sourceUrl(state.source);
-  $('settings').open = !state.overview && !state.source;
+  preview = null;
+  Hub.store.write(KEY, state);
+}
+
+function openPreviewLink() {
+  const hash = location.hash;
+  if (!hash.startsWith(PREVIEW_PREFIX)) return;
+  const encoded = hash.slice(PREVIEW_PREFIX.length);
+  history.replaceState(history.state, '', '#genealogie');
+  preview = null;
+  try {
+    if (encoded.length > 12000 || !/^[a-z0-9_-]+$/i.test(encoded)) throw new Error();
+    const bytes = Uint8Array.from(atob(encoded.replace(/-/g, '+').replace(/_/g, '/')), char => char.charCodeAt(0));
+    const incoming = readArchives(new TextDecoder('utf-8', {fatal: true}).decode(bytes));
+    if (!state.overview && (!state.source || state.source === incoming.source)) {
+      saveOverview(incoming);
+      say('Aperçu enregistré dans ce navigateur.');
+    } else {
+      preview = incoming;
+      say('');
+    }
+  } catch (e) {
+    say('Ce lien d’aperçu est invalide.');
+  }
+}
+
+function show() {
+  openPreviewLink();
+  $('url').value = sourceUrl(state.source);
+  $('settings').open = !preview && !state.overview && !state.source;
   render();
 }
+
+$('preview-save').addEventListener('click', () => {
+  if (!preview) return;
+  saveOverview(preview);
+  render();
+  say('Aperçu enregistré dans ce navigateur.');
+});
+$('preview-cancel').addEventListener('click', () => {
+  preview = null;
+  show();
+});
 
 $('form').addEventListener('submit', event => {
   event.preventDefault();
@@ -8452,12 +8511,7 @@ $('file').addEventListener('change', async event => {
   try {
     const result = /\.json$/i.test(file.name)
       ? readArchives(await file.text()) : readGedcom(await file.arrayBuffer());
-    state.overview = result.overview;
-    if (result.source) {
-      state.source = result.source;
-      $('url').value = result.source;
-    }
-    Hub.store.write(KEY, state);
+    saveOverview(result);
     render();
     say('Aperçu importé.');
   } catch (error) {
