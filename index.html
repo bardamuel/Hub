@@ -1479,7 +1479,8 @@ textarea,#jn-text{border:1px solid var(--line-2); background:rgba(0,0,0,.4)}
         </form>
         <div class="row-actions">
           <button type="button" class="btn sm" id="ge-import">Importer un aperçu ou un GEDCOM</button>
-          <input type="file" id="ge-file" accept=".ged,.gedcom,.json,application/json" hidden>
+          <!-- Le filtre de fichiers iOS peut griser les extensions GEDCOM. L’import valide le contenu après sélection. -->
+          <input type="file" id="ge-file" hidden>
         </div>
         <p class="foot">L’arbre, le lien et l’aperçu sont enregistrés dans ce navigateur.</p>
       </div>
