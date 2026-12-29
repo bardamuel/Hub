@@ -1051,6 +1051,25 @@ textarea,#jn-text{border:1px solid var(--line-2); background:rgba(0,0,0,.4)}
 .ge-reperes li:first-child{border-top:0; padding-top:0}
 .ge-reperes time{grid-row:span 2; color:var(--soft); font-variant-numeric:tabular-nums}
 .ge-reperes b{font-weight:500}
+.ge-tree,.ge-tree-map,.ge-lineage{display:grid; gap:14px}
+.ge-tree{padding-bottom:18px; border-bottom:1px solid var(--line)}
+.ge-tree-search{list-style:none; margin:0; padding:0; max-height:250px; overflow:auto}
+.ge-tree-search li+li{border-top:1px solid var(--line)}
+.ge-tree-search button{width:100%; padding:8px 0}
+.ge-tree-node,.ge-tree-focus{display:flex; flex-direction:column; justify-content:center; gap:3px; min-width:0; text-align:left; overflow-wrap:anywhere}
+.ge-tree-node{min-height:44px; padding:8px; border:1px solid var(--line-2); background:var(--surface); color:var(--ink)}
+.ge-tree-node:hover{background:var(--raise)}
+.ge-tree-node b{font-size:13px; font-weight:500}
+.ge-tree-node small,.ge-tree-focus small{font-size:11px; color:var(--soft); font-variant-numeric:tabular-nums}
+.ge-tree-search .ge-tree-node{border:0; background:none}
+.ge-tree-focus{padding:10px 12px; border:1px solid var(--rule); background:var(--raise)}
+.ge-tree-focus h2{font-size:20px; font-weight:500}
+.ge-tree-parents,.ge-tree-members{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,125px),1fr)); gap:8px}
+.ge-tree-branch{display:flex; flex-direction:column; justify-content:flex-end; gap:10px; min-width:0; position:relative}
+.ge-tree-branch::after,.ge-tree-branch .ge-tree-members::after{content:""; position:absolute; left:50%; top:100%; height:9px; border-left:1px solid var(--line-2)}
+.ge-tree-branch .ge-tree-members{position:relative; grid-template-columns:repeat(auto-fit,minmax(min(100%,78px),1fr))}
+.ge-tree-generation{display:grid; gap:8px; padding-left:10px; border-left:1px solid var(--line-2)}
+.ge-tree-generation h3{margin:0; font-size:13px; font-weight:500}
 
 /* Grand écran : le bouquet reste en vue pendant que les fiches défilent */
 @media (min-width:1000px){
@@ -1431,6 +1450,18 @@ textarea,#jn-text{border:1px solid var(--line-2); background:rgba(0,0,0,.4)}
       <button type="button" class="btn primary" id="ge-preview-save">Garder dans mon Hub</button>
       <button type="button" class="btn" id="ge-preview-cancel">Fermer l’aperçu</button>
     </div>
+    <div class="row-actions" id="ge-tree-empty">
+      <button type="button" class="btn primary" id="ge-tree-import">Importer l’arbre GEDCOM</button>
+    </div>
+    <section class="ge-tree" id="ge-tree" aria-label="Arbre familial" hidden>
+      <div class="field">
+        <label for="ge-person-query">Rechercher dans l’arbre</label>
+        <input type="search" id="ge-person-query" placeholder="Nom ou prénom" autocomplete="off">
+        <ul class="ge-tree-search" id="ge-person-results" aria-label="Personnes trouvées" hidden></ul>
+        <p class="empty" id="ge-person-empty" hidden>Aucune personne trouvée.</p>
+      </div>
+      <div class="ge-tree-map" id="ge-tree-map"></div>
+    </section>
     <div id="ge-overview"></div>
     <div class="row-actions" id="ge-source-row" hidden>
       <a class="btn ge-source" id="ge-source" target="_blank" rel="noopener noreferrer">Ouvrir la source ↗</a>
@@ -1450,7 +1481,7 @@ textarea,#jn-text{border:1px solid var(--line-2); background:rgba(0,0,0,.4)}
           <button type="button" class="btn sm" id="ge-import">Importer un aperçu ou un GEDCOM</button>
           <input type="file" id="ge-file" accept=".ged,.gedcom,.json,application/json" hidden>
         </div>
-        <p class="foot">Le lien et l’aperçu sont enregistrés dans ce navigateur.</p>
+        <p class="foot">L’arbre, le lien et l’aperçu sont enregistrés dans ce navigateur.</p>
       </div>
     </details>
     <p class="status" id="ge-status" role="status"></p>
@@ -8324,6 +8355,7 @@ const {esc} = Hub;
 const state = Hub.store.read(KEY) || {};
 const PREVIEW_PREFIX = '#genealogie?apercu=';
 let preview = null;
+let tree = null, treeLoad = null, treeStorage = null, focusId = '';
 const fmt = new Intl.NumberFormat('fr-FR');
 const year = n => Number.isInteger(n) && n > 0 && n <= 9999;
 const period = (start, end) => start === end ? String(start) : `${start}–${end}`;
@@ -8354,35 +8386,178 @@ function readArchives(text) {
 
 function readGedcom(bytes) {
   const bom = new Uint8Array(bytes, 0, Math.min(2, bytes.byteLength));
-  const encoding = bom[0] === 255 && bom[1] === 254 ? 'utf-16le'
-    : bom[0] === 254 && bom[1] === 255 ? 'utf-16be' : 'utf-8';
-  const text = new TextDecoder(encoding).decode(bytes);
+  const encoding = (bom[0] === 255 && bom[1] === 254) || (bom[0] === 48 && bom[1] === 0) ? 'utf-16le'
+    : (bom[0] === 254 && bom[1] === 255) || (bom[0] === 0 && bom[1] === 48) ? 'utf-16be' : 'utf-8';
+  let text = new TextDecoder(encoding).decode(bytes);
+  if (encoding === 'utf-8' && /^1[ \t]+CHAR[ \t]+ANSI[ \t]*$/m.test(text.slice(0, 4096))) {
+    text = new TextDecoder('windows-1252').decode(bytes);
+  }
   if (!/^0[ \t]+HEAD[ \t]*(?:\r|\n|$)/.test(text)) throw new Error('Ce fichier ne commence pas par un en-tête GEDCOM.');
 
-  const people = new Set(), families = new Set();
-  let individual = false, birth = false, first = null, last = null;
+  const people = new Map(), families = new Map();
+  let person = null, family = null, parentTag = '', header = false, root = '';
   for (const [line] of text.matchAll(/[^\r\n]+/g)) {
-    if (/^0\s/.test(line)) {
-      const record = line.match(/^0\s+(@[^@\s]+@)\s+(INDI|FAM)\s*$/);
-      individual = record?.[2] === 'INDI';
-      birth = false;
-      if (individual) people.add(record[1]);
-      if (record?.[2] === 'FAM') families.add(record[1]);
+    const row = line.match(/^(\d+)[ \t]+(?:(@[^@\s]+@)[ \t]+)?([A-Z0-9_]+)(?:[ \t]+(.*))?$/);
+    if (!row) continue;
+    const [, level, id, tag, raw = ''] = row;
+    const value = raw.trim();
+    if (level === '0') {
+      person = family = null;
+      parentTag = '';
+      header = tag === 'HEAD';
+      if (id && tag === 'INDI') {
+        person = people.get(id) || {name: '', given: '', surname: '', birth: '', death: '', childOf: [], partnerIn: []};
+        people.set(id, person);
+      }
+      if (id && tag === 'FAM') {
+        family = families.get(id) || {parents: [], children: []};
+        families.set(id, family);
+      }
       continue;
     }
-    if (!individual) continue;
-    if (/^1\s/.test(line)) birth = /^1\s+BIRT(?:\s|$)/.test(line);
-    const date = birth && line.match(/^2\s+DATE\s+(.+)/)?.[1];
-    if (!date || /\bB\.?C\b|@#D(?!GREGORIAN@)/i.test(date)) continue;
-    for (const value of date.match(/\b[1-9]\d{2,3}\b/g) || []) {
-      const n = Number(value);
+    if (level === '1') {
+      parentTag = tag;
+      if (header && (tag === '_ROOT' || tag === '_HME')) root = value;
+      if (person && tag === 'NAME' && !person.name) person.name = value.replace(/\//g, ' ').replace(/\s+/g, ' ').trim();
+      if (person && tag === 'FAMC') person.childOf.push(value);
+      if (person && tag === 'FAMS') person.partnerIn.push(value);
+      if (family && (tag === 'HUSB' || tag === 'WIFE')) family.parents.push(value);
+      if (family && tag === 'CHIL') family.children.push(value);
+    } else if (person && level === '2') {
+      if (parentTag === 'NAME' && tag === 'GIVN' && !person.given) person.given = value;
+      if (parentTag === 'NAME' && tag === 'SURN' && !person.surname) person.surname = value;
+      if (parentTag === 'BIRT' && tag === 'DATE' && !person.birth) person.birth = value;
+      if (parentTag === 'DEAT' && tag === 'DATE' && !person.death) person.death = value;
+    }
+  }
+  if (!people.size) throw new Error('Aucune fiche individuelle trouvée dans ce GEDCOM.');
+
+  let first = null, last = null;
+  for (const [id, person] of people) {
+    person.name ||= [person.given, person.surname].filter(Boolean).join(' ');
+    for (const childOf of person.childOf) families.get(childOf)?.children.push(id);
+    for (const partnerIn of person.partnerIn) families.get(partnerIn)?.parents.push(id);
+    person.childOf = [];
+    person.partnerIn = [];
+    if (/\bB\.?C\b|@#D(?!GREGORIAN@)/i.test(person.birth)) continue;
+    for (const birthYear of person.birth.match(/\b[1-9]\d{2,3}\b/g) || []) {
+      const n = Number(birthYear);
       first = first === null ? n : Math.min(first, n);
       last = last === null ? n : Math.max(last, n);
     }
   }
-  if (!people.size) throw new Error('Aucune fiche individuelle trouvée dans ce GEDCOM.');
-  return {overview: {kind: 'gedcom', people: people.size, families: families.size, first, last}};
+  for (const [id, family] of families) {
+    family.parents = [...new Set(family.parents)].filter(person => people.has(person));
+    family.children = [...new Set(family.children)].filter(person => people.has(person));
+    for (const parent of family.parents) people.get(parent).partnerIn.push(id);
+    for (const child of family.children) people.get(child).childOf.push(id);
+  }
+  const overview = {kind: 'gedcom', people: people.size, families: families.size, first, last};
+  return {overview, tree: {overview, people, families, root}};
 }
+
+/* L’arbre complet reste en IndexedDB, hors des sauvegardes partagées du Hub. */
+async function treeRecord(value) {
+  treeStorage ||= new Promise((resolve, reject) => {
+    const request = indexedDB.open('hub-genealogie', 1);
+    request.onupgradeneeded = () => request.result.createObjectStore('trees');
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+    request.onblocked = () => reject(new Error('Stockage de l’arbre indisponible.'));
+  });
+  const db = await treeStorage;
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction('trees', value ? 'readwrite' : 'readonly');
+    const store = tx.objectStore('trees');
+    const request = value ? store.put(value, 'arbre') : store.get('arbre');
+    tx.oncomplete = () => resolve(request.result);
+    tx.onabort = () => reject(tx.error);
+  });
+}
+
+function useTree(value, preferred) {
+  tree = value;
+  focusId = [preferred, tree.root].find(id => tree.people.has(id)) || tree.people.keys().next().value;
+}
+
+function parentsOf(id) {
+  const ids = tree.people.get(id).childOf.flatMap(family => tree.families.get(family).parents);
+  return [...new Set(ids)].filter(parent => parent !== id);
+}
+
+function life(person) {
+  const birth = person.birth, death = person.death;
+  if (birth && death) return birth + ' – ' + death;
+  if (birth) return 'Naissance · ' + birth;
+  return death ? 'Décès · ' + death : '';
+}
+
+function treeNode(id, selected = false) {
+  const person = tree.people.get(id), name = esc(person.name || 'Nom inconnu'), dates = life(person);
+  const detail = dates ? `<small>${esc(dates)}</small>` : '';
+  return selected
+    ? `<div class="ge-tree-focus"><h2 tabindex="-1">${name}</h2>${detail}</div>`
+    : `<button type="button" class="ge-tree-node" data-person="${esc(id)}"><b>${name}</b>${detail}</button>`;
+}
+
+function renderTree() {
+  $('tree').hidden = !tree;
+  $('tree-empty').hidden = !!tree;
+  if (!tree) return;
+
+  const parents = parentsOf(focusId).map(parent => {
+    const grandparents = parentsOf(parent).filter(id => id !== focusId);
+    const above = grandparents.length
+      ? `<div class="ge-tree-members" role="group" aria-label="Grands-parents">${grandparents.map(id => treeNode(id)).join('')}</div>` : '';
+    return `<div class="ge-tree-branch">${above}${treeNode(parent)}</div>`;
+  }).join('');
+
+  const families = tree.people.get(focusId).partnerIn.map(id => {
+    const family = tree.families.get(id);
+    const partners = family.parents.filter(id => id !== focusId);
+    const children = family.children.filter(id => id !== focusId);
+    if (!partners.length && !children.length) return '';
+    return `<section class="ge-tree-generation">
+      ${partners.length ? `<h3>${partners.length === 1 ? 'Partenaire' : 'Partenaires'}</h3>
+        <div class="ge-tree-members">${partners.map(id => treeNode(id)).join('')}</div>` : ''}
+      ${children.length ? `<h3>Enfants</h3><div class="ge-tree-members">${children.map(id => treeNode(id)).join('')}</div>` : ''}
+    </section>`;
+  }).join('');
+
+  $('tree-map').innerHTML = `<div class="ge-lineage">
+    ${parents ? `<div class="ge-tree-parents" role="group" aria-label="Parents">${parents}</div>` : ''}
+    ${treeNode(focusId, true)}
+  </div>${families}`;
+}
+
+const foldName = name => name.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('fr');
+$('person-query').addEventListener('input', () => {
+  const query = foldName($('person-query').value.trim());
+  const matches = [];
+  if (query && tree) {
+    const terms = query.split(/\s+/);
+    for (const [id, person] of tree.people) {
+      const name = foldName(person.name);
+      if (terms.every(term => name.includes(term))) matches.push(id);
+      if (matches.length === 12) break;
+    }
+  }
+  $('person-results').hidden = !matches.length;
+  $('person-empty').hidden = !query || !!matches.length;
+  $('person-results').innerHTML = matches.map(id => `<li>${treeNode(id)}</li>`).join('');
+});
+
+$('tree').addEventListener('click', event => {
+  const id = event.target.closest('button[data-person]')?.dataset.person;
+  if (!tree?.people.has(id)) return;
+  focusId = state.person = id;
+  Hub.store.write(KEY, state);
+  $('person-query').value = '';
+  $('person-results').hidden = true;
+  $('person-empty').hidden = true;
+  renderTree();
+  $('tree-map').querySelector('h2').focus();
+});
 
 function tile(g = state.overview, source = state.source) {
   if (g?.kind === 'gedcom') {
@@ -8409,8 +8584,9 @@ function tile(g = state.overview, source = state.source) {
 
 function render() {
   const source = sourceUrl(preview?.source || state.source);
-  const g = preview?.overview || state.overview, info = tile(g, source);
+  const g = preview?.overview || state.overview || tree?.overview, info = tile(g, source);
   const link = $('source');
+  renderTree();
   $('preview-actions').hidden = !preview;
   $('settings').hidden = !!preview;
   $('source-row').hidden = !source;
@@ -8440,7 +8616,7 @@ function render() {
       </section>
     </div>`;
   } else {
-    $('overview').innerHTML = '<p class="empty">Ajoute un fichier GEDCOM pour afficher les chiffres de ton arbre.</p>';
+    $('overview').innerHTML = '<p class="empty">Le GEDCOM affiche les personnes et leurs liens de parenté dans le Hub.</p>';
   }
 }
 
@@ -8479,6 +8655,12 @@ function show() {
   $('url').value = sourceUrl(state.source);
   $('settings').open = !preview && !state.overview && !state.source;
   render();
+  treeLoad ||= treeRecord().then(saved => {
+    if (!tree && saved?.people?.size) {
+      useTree(saved, state.person);
+      if (!document.getElementById('view-genealogie').hidden) render();
+    }
+  }).catch(() => {});
 }
 
 $('preview-save').addEventListener('click', () => {
@@ -8503,21 +8685,35 @@ $('form').addEventListener('submit', event => {
 });
 
 $('import').addEventListener('click', () => $('file').click());
+$('tree-import').addEventListener('click', () => $('file').click());
 $('file').addEventListener('change', async event => {
   const input = event.currentTarget, file = input.files[0];
   if (!file) return;
   input.value = '';
   $('import').disabled = true;
+  $('tree-import').disabled = true;
   try {
     const result = /\.json$/i.test(file.name)
       ? readArchives(await file.text()) : readGedcom(await file.arrayBuffer());
+    let saved = true;
+    if (result.tree) {
+      try { await treeRecord(result.tree); } catch (e) { saved = false; }
+      useTree(result.tree);
+      state.person = focusId;
+      $('person-query').value = '';
+      $('person-results').hidden = true;
+      $('person-empty').hidden = true;
+    }
     saveOverview(result);
     render();
-    say('Aperçu importé.');
+    say(result.tree
+      ? saved ? 'Arbre importé dans ce navigateur.' : 'Arbre affiché pour cette session. Le stockage est indisponible.'
+      : 'Aperçu importé.');
   } catch (error) {
     say(error instanceof SyntaxError ? 'Ce fichier n’est pas un aperçu JSON valide.' : error.message);
   } finally {
     $('import').disabled = false;
+    $('tree-import').disabled = false;
   }
 });
 
